@@ -1,0 +1,23 @@
+name = "carnet-c-pwa"
+main = "src/index.ts"
+compatibility_date = "2024-03-20"
+
+# Habilitar Node.js compat si es necesario para dependencias (ej: jwt, etc)
+compatibility_flags = [ "nodejs_compat" ]
+
+# Bindings
+[[d1_databases]]
+binding = "DB"
+database_name = "carnet-c-db"
+database_id = "54e1fdd5-6361-410f-afe6-905521c0c94a"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "carnet-c-assets"
+
+[build]
+command = "npm run build:worker"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"

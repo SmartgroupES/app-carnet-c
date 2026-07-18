@@ -1,0 +1,1517 @@
+// frontend/app.ts
+var state = {
+  user: null,
+  userPassword: "",
+  progress: { reviewed: 0, target: 0 },
+  currentFolder: "",
+  galleryFrom: ""
+};
+var isDesktop = () => window.innerWidth >= 768;
+var buildDesktopSidebar = () => {
+  const sidebar = document.getElementById("desktop-sidebar");
+  if (!sidebar || !isDesktop())
+    return;
+  const folders = FOLDERS;
+  const email = state.user?.email || "";
+  sidebar.innerHTML = `
+        <div style="display:flex;flex-direction:column;height:100vh;">
+            <!-- Logo / Cabecera -->
+            <div style="padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.06);">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <span style="font-size:28px;">\u{1F69B}</span>
+                    <div>
+                        <div style="font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px;">Carnet C</div>
+                        <div style="font-size:11px;color:rgba(148,163,184,0.8);">Flashcards Pro</div>
+                    </div>
+                </div>
+                ${email ? `<div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><div style="width:7px;height:7px;background:#22c55e;border-radius:50%;flex-shrink:0;"></div><span style="font-size:11px;color:rgba(148,163,184,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${email}</span></div>` : ""}
+            </div>
+
+            <!-- Lista de m\xF3dulos scrolleable -->
+            <div id="sidebarFolderList" style="flex:1;overflow-y:auto;padding:12px 10px;">
+                <div style="font-size:10px;color:rgba(148,163,184,0.5);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;padding:0 4px;">M\xF3dulos</div>
+                <button
+                    data-sidebar-folder="Simulacro de Examen"
+                    class="animate-pulse"
+                    style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:#facc15;color:#000;font-size:12px;font-weight:800;">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro de Examen</span>
+                </button>
+                ${folders.map((f) => `
+                    <button
+                        data-sidebar-folder="${f}"
+                        style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:transparent;color:rgba(203,213,225,0.8);font-size:12px;font-weight:500;">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">${f}</span>
+                        <span class="sidebar-count-${f.replace(/[^a-zA-Z0-9]/g, "_")}" style="font-size:10px;color:rgba(100,116,139,0.8);flex-shrink:0;">\u2014</span>
+                    </button>
+                `).join("")}
+            </div>
+
+            <!-- Preguntas Totales -->
+            <div style="padding:16px 20px;border-top:1px solid rgba(255,255,255,0.06);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <span style="font-size:11px;color:rgba(148,163,184,0.7);font-weight:600;">Preguntas Totales</span>
+                    <span id="sidebarProgressText" style="font-size:11px;color:#fff;font-weight:700;">0</span>
+                </div>
+                <button id="sidebarBtnHome" style="margin-top:14px;width:100%;padding:9px;border-radius:8px;border:1px solid rgba(59,130,246,0.3);background:rgba(59,130,246,0.1);color:rgba(147,197,253,0.9);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;">\u2190 Men\xFA principal</button>
+                <button id="sidebarBtnLogout" style="margin-top:6px;width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:rgba(148,163,184,0.5);font-size:11px;cursor:pointer;transition:all 0.2s;">Cerrar sesi\xF3n</button>
+                <div style="text-align:center;font-size:10px;color:rgba(148,163,184,0.4);margin-top:12px;">v1.0.0</div>
+            </div>
+        </div>
+    `;
+  sidebar.querySelector("#sidebarBtnHome")?.addEventListener("click", () => {
+    render("home");
+  });
+  sidebar.querySelector("#sidebarBtnLogout")?.addEventListener("click", async () => {
+    await logActivity(state.user?.email || "", "logout", "carnet-c");
+    state.user = null;
+    state.userPassword = "";
+    clearDesktopSidebar();
+    render("login");
+  });
+  sidebar.querySelectorAll("[data-sidebar-folder]").forEach((btn) => {
+    const folderBtn = btn;
+    folderBtn.addEventListener("mouseenter", () => {
+      if (folderBtn.dataset.sidebarFolder === "Simulacro de Examen") {
+        folderBtn.style.background = "#fef08a";
+        folderBtn.style.color = "#000";
+      } else {
+        folderBtn.style.background = "rgba(59,130,246,0.12)";
+        folderBtn.style.color = "#fff";
+      }
+    });
+    folderBtn.addEventListener("mouseleave", () => {
+      const isActive = folderBtn.dataset.sidebarFolder === state.currentFolder;
+      if (folderBtn.dataset.sidebarFolder === "Simulacro de Examen") {
+        folderBtn.style.background = isActive ? "#eab308" : "#facc15";
+        folderBtn.style.color = "#000";
+      } else {
+        folderBtn.style.background = isActive ? "rgba(59,130,246,0.18)" : "transparent";
+        folderBtn.style.color = isActive ? "#fff" : "rgba(203,213,225,0.8)";
+      }
+    });
+    folderBtn.addEventListener("click", () => {
+      const folder = folderBtn.dataset.sidebarFolder;
+      state.currentFolder = folder;
+      highlightSidebarFolder(folder);
+      render("review");
+    });
+  });
+  if (state.currentFolder)
+    highlightSidebarFolder(state.currentFolder);
+};
+var highlightSidebarFolder = (folder) => {
+  document.querySelectorAll("[data-sidebar-folder]").forEach((btn) => {
+    const el = btn;
+    const isActive = el.dataset.sidebarFolder === folder;
+    if (el.dataset.sidebarFolder === "Simulacro de Examen") {
+      el.style.background = isActive ? "#eab308" : "#facc15";
+      el.style.color = "#000";
+      el.style.fontWeight = "800";
+    } else {
+      el.style.background = isActive ? "rgba(59,130,246,0.18)" : "transparent";
+      el.style.color = isActive ? "#fff" : "rgba(203,213,225,0.8)";
+      el.style.fontWeight = isActive ? "700" : "500";
+    }
+  });
+};
+var clearDesktopSidebar = () => {
+  const sidebar = document.getElementById("desktop-sidebar");
+  if (sidebar)
+    sidebar.innerHTML = "";
+};
+var updateSidebarCounts = (counts) => {
+  FOLDERS.forEach((f) => {
+    const key = f.replace(/[^a-zA-Z0-9]/g, "_");
+    const countEl = document.querySelector(`.sidebar-count-${key}`);
+    const btn = document.querySelector(`[data-sidebar-folder="${f}"]`);
+    const nameSpan = btn?.querySelector("span:first-child");
+    if (countEl) {
+      const count = counts[f] || 0;
+      countEl.textContent = count > 0 ? `(${count})` : "(0)";
+      countEl.style.color = count > 0 ? "rgba(100,116,139,0.8)" : "rgba(239,68,68,0.7)";
+      if (nameSpan) {
+        if (count === 0) {
+          nameSpan.classList.add("sidebar-empty-pulse");
+          nameSpan.style.color = "";
+        } else {
+          nameSpan.classList.remove("sidebar-empty-pulse");
+        }
+      }
+    }
+  });
+};
+var updateTotalQuestionsUI = (total) => {
+  const sidebarText = document.getElementById("sidebarProgressText");
+  if (sidebarText)
+    sidebarText.textContent = `${total}`;
+  const mainText = document.getElementById("progressText");
+  if (mainText)
+    mainText.textContent = `${total}`;
+};
+var FOLDERS = [
+  "Test 1001. Definiciones",
+  "Test 1002. Masas y dimensiones",
+  "Test 1003. Equipamiento 1",
+  "Test 1004. Equipamiento 2",
+  "Test 1005. La carga 1",
+  "Test 1006. La carga 2",
+  "Test 1007. Circulaci\xF3n 1",
+  "Test 1008. Circulaci\xF3n 2",
+  "Test 1009. Circulaci\xF3n 3",
+  "Test 1010. Circulaci\xF3n 4",
+  "Test 1011. Circulaci\xF3n 5",
+  "Test 1012. Circulaci\xF3n 6",
+  "Test 1013. Circulaci\xF3n 7",
+  "Test 1014. Circulaci\xF3n 8",
+  "Test 1015. Circulaci\xF3n 9",
+  "Test 1016. Circulaci\xF3n 10",
+  "Test 1017. Circulaci\xF3n 11",
+  "Test 1018. Circulaci\xF3n 12",
+  "Test 1019. Documentaci\xF3n 1",
+  "Test 1020. Documentaci\xF3n 2",
+  "Test 1021. El conductor 1",
+  "Test 1022. El conductor 2",
+  "Test 1023. El conductor 3",
+  "Test 1024. El conductor 4",
+  "Test 1025. Tac\xF3grafo 1",
+  "Test 1026. Tac\xF3grafo 2",
+  "Test 1027. Tac\xF3grafo 3",
+  "Test 1028. Tac\xF3grafo 4",
+  "Test 1029. Tac\xF3grafo 5",
+  "Test 1030. Transporte de mercanc\xEDas",
+  "Test 1031. Mec\xE1nica y mantenimiento 1",
+  "Test 1032. Mec\xE1nica y mantenimiento 2",
+  "Test 1033. Mec\xE1nica y mantenimiento 3",
+  "Test 1034. Mec\xE1nica y mantenimiento 4",
+  "Test 1035. Mec\xE1nica y mantenimiento 5",
+  "Test 1036. Mec\xE1nica y mantenimiento 6",
+  "Test 1037. Mec\xE1nica y mantenimiento 7",
+  "Test 1038. Mec\xE1nica y mantenimiento 8",
+  "Test 1039. Mec\xE1nica y mantenimiento 9",
+  "Test 1040. Seguridad Vial",
+  "Test 1041. Conducci\xF3n eficiente"
+];
+var views = {
+  login: `
+        <div class="flex flex-col items-center justify-center h-full p-6">
+            <div class="mb-8 text-center">
+                <div class="text-5xl mb-3">\u{1F69B}</div>
+                <h1 class="text-3xl font-bold text-primary">Conductores Profesionales</h1>
+                <p class="text-gray-400 text-sm mt-2">Plataforma de formaci\xF3n profesional</p>
+            </div>
+
+            <div class="w-full max-w-sm bg-gray-800 border border-gray-700 rounded-2xl p-6 shadow-xl">
+
+                <div id="firstTimeHint" class="hidden mb-4 bg-blue-500/10 border border-blue-500/30 rounded-xl p-3">
+                    <p class="text-blue-300 text-xs text-center">\u{1F511} Email nuevo detectado.<br>Elige tu contrase\xF1a (m\xEDn. 8 caracteres alfanum\xE9ricos).</p>
+                </div>
+
+                <label class="block text-sm text-gray-400 mb-1">Email</label>
+                <input type="email" id="loginEmail" placeholder="tucorreo@ejemplo.com"
+                    class="w-full px-4 py-3 rounded-lg bg-gray-900 border border-gray-700 focus:outline-none focus:border-primary text-white mb-4">
+
+                <label class="block text-sm text-gray-400 mb-1">Contrase\xF1a</label>
+                <p class="text-gray-500 text-xs mb-2">M\xEDn. 8 caracteres alfanum\xE9ricos (letras y n\xFAmeros)</p>
+                <div class="relative mb-2">
+                    <input type="password" id="loginPassword" placeholder="Tu contrase\xF1a"
+                        class="w-full px-4 py-3 pr-12 rounded-lg bg-gray-900 border border-gray-700 focus:outline-none focus:border-primary text-white">
+                    <button id="btnTogglePass" type="button"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors text-lg">
+                        \u{1F441}
+                    </button>
+                </div>
+
+                <div id="loginError" class="hidden text-red-400 text-sm text-center mb-3 bg-red-400/10 rounded-lg py-2"></div>
+
+                <button id="btnLogin" class="w-full bg-primary hover:bg-blue-600 font-bold py-3 px-4 rounded-lg transition-colors mt-2">
+                    Acceder \u2192
+                </button>
+
+                <button id="btnForgotToggle" type="button"
+                    class="w-full text-gray-500 hover:text-blue-400 text-xs mt-4 transition-colors py-1">
+                    \xBFOlvidaste tu clave? Haz clic aqu\xED
+                </button>
+
+                <div id="forgotSection" class="hidden mt-3 pt-4 border-t border-gray-700">
+                    <p class="text-gray-400 text-xs mb-3 text-center">Introduce tu email y tu nueva contrase\xF1a</p>
+                    <input type="email" id="forgotEmail" placeholder="tucorreo@ejemplo.com"
+                        class="w-full px-4 py-2.5 rounded-lg bg-gray-900 border border-gray-700 focus:outline-none focus:border-amber-500 text-white mb-2 text-sm">
+                    <input type="password" id="forgotNewPassword" placeholder="Nueva contrase\xF1a (m\xEDn. 8 alfanum\xE9ricos)"
+                        class="w-full px-4 py-2.5 rounded-lg bg-gray-900 border border-gray-700 focus:outline-none focus:border-amber-500 text-white mb-2 text-sm">
+                    <div id="forgotError" class="hidden text-red-400 text-xs text-center mb-2"></div>
+                    <div id="forgotSuccess" class="hidden text-green-400 text-xs text-center mb-2">\u2705 Contrase\xF1a actualizada. Ahora inicia sesi\xF3n.</div>
+                    <button id="btnResetPassword" type="button"
+                        class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-lg transition-colors text-sm">
+                        \u{1F504} Cambiar contrase\xF1a
+                    </button>
+                </div>
+            </div>
+        </div>
+    `,
+  home: `
+        <div class="flex flex-col h-full">
+            <div class="w-full bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h1 class="text-lg font-bold text-white">Conductores Profesionales</h1>
+                    <p id="homeUserLabel" class="text-xs text-gray-500"></p>
+                </div>
+                <button id="btnHomeLogout" class="text-gray-500 hover:text-white text-sm transition-colors">Salir</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6">
+                <p class="text-gray-400 text-sm mb-6 text-center">Selecciona un m\xF3dulo de formaci\xF3n</p>
+                <div class="flex flex-col gap-4 max-w-sm mx-auto">
+
+                    <button id="btnGoCarnetC" class="group w-full text-left bg-gradient-to-br from-blue-700 to-blue-900 border border-blue-600 hover:from-blue-600 hover:to-blue-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">\u{1F69B}</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white mb-1">Carnet C</h2>
+                                <p class="text-blue-200 text-sm">Preparaci\xF3n para el examen del carnet de cami\xF3n. Tests, galer\xEDa de preguntas y seguimiento diario.</p>
+                            </div>
+                            <div class="text-blue-300 text-xl mt-1">\u2192</div>
+                        </div>
+                    </button>
+
+                    <button id="btnGoCAP" class="group w-full text-left bg-gradient-to-br from-emerald-800 to-teal-900 border border-emerald-700 hover:from-emerald-700 hover:to-teal-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">\u{1F4CB}</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white mb-1">CAP</h2>
+                                <p class="text-emerald-200 text-sm">Certificado de Aptitud Profesional. M\xF3dulo en desarrollo.</p>
+                            </div>
+                            <div class="text-emerald-300 text-xl mt-1">\u2192</div>
+                        </div>
+                    </button>
+
+                    <button id="btnGoAdmin" class="hidden group w-full text-left bg-gradient-to-br from-slate-700 to-slate-900 border border-slate-500 hover:from-slate-600 hover:to-slate-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">\u{1F512}</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white mb-1">Administraci\xF3n</h2>
+                                <p class="text-slate-300 text-sm">Panel privado. Usuarios, logs de acceso y actividad.</p>
+                            </div>
+                            <div class="text-slate-300 text-xl mt-1">\u2192</div>
+                        </div>
+                    </button>
+
+                </div>
+                <div class="mt-8 text-center text-xs text-gray-600">v1.0.0</div>
+            </div>
+        </div>
+    `,
+  cap: `
+        <div class="flex flex-col h-full">
+            <div class="w-full bg-gray-900 p-4 flex items-center justify-between border-b border-gray-800">
+                <button id="btnBackFromCAP" class="text-primary font-bold flex items-center gap-2">\u2190 Men\xFA</button>
+                <h2 class="text-lg font-bold">CAP</h2>
+                <div class="w-16"></div>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                <div class="text-6xl mb-6">\u{1F6A7}</div>
+                <h3 class="text-2xl font-bold text-white mb-3">M\xF3dulo CAP</h3>
+                <p class="text-gray-400 max-w-xs">Este m\xF3dulo est\xE1 en desarrollo. Pr\xF3ximamente encontrar\xE1s aqu\xED todo el contenido para preparar el Certificado de Aptitud Profesional.</p>
+            </div>
+        </div>
+    `,
+  admin: `
+        <div class="flex flex-col h-full">
+            <div class="w-full bg-gray-900 p-4 flex items-center justify-between border-b border-gray-800 shrink-0">
+                <button id="btnBackFromAdmin" class="text-primary font-bold flex items-center gap-2">\u2190 Men\xFA</button>
+                <h2 class="text-lg font-bold">\u{1F512} Administraci\xF3n</h2>
+                <div class="w-16"></div>
+            </div>
+            <div class="flex-1 overflow-y-auto">
+
+                <div class="px-4 pt-5 pb-2">
+                    <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-3">\u{1F464} Usuarios Registrados</h3>
+                    <div id="usersLoading" class="flex items-center justify-center h-20 text-gray-500 text-sm">Cargando usuarios...</div>
+                    <div id="usersContainer" class="hidden rounded-xl overflow-hidden border border-gray-700">
+                        <table class="w-full text-xs">
+                            <thead class="bg-gray-800">
+                                <tr>
+                                    <th class="px-3 py-3 text-left text-gray-300 font-semibold">Email</th>
+                                    <th class="px-3 py-3 text-center text-gray-300 font-semibold">Estado</th>
+                                    <th class="px-3 py-3 text-center text-gray-300 font-semibold">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersBody" class="divide-y divide-gray-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mx-4 my-4 h-px bg-gray-800"></div>
+
+                <div class="px-4 pb-2">
+                    <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-3">\u{1F5BC}\uFE0F Galer\xEDa Completa Carnet C</h3>
+                    <button id="btnAdminGallery" class="w-full bg-indigo-700 hover:bg-indigo-600 text-white p-4 rounded-xl flex items-center gap-4 transition-all shadow-lg active:scale-95">
+                        <div class="text-left flex-1">
+                            <h4 class="font-bold text-base">Ver Galer\xEDa Completa</h4>
+                            <p class="text-xs text-indigo-300">Todas las im\xE1genes subidas al Carnet C, organizadas por secci\xF3n</p>
+                        </div>
+                        <span class="text-indigo-300 text-xl">\u2192</span>
+                    </button>
+                </div>
+
+                <div class="mx-4 my-4 h-px bg-gray-800"></div>
+
+                <div class="px-4 pb-2">
+                    <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-3">\u{1F527} Recuperar Fotos Perdidas</h3>
+                    <p class="text-gray-500 text-xs mb-3">Im\xE1genes que est\xE1n en el almacenamiento (R2) pero que no aparecen en la app porque les falta el registro en la base de datos.</p>
+                    <button id="btnCheckOrphans" class="w-full bg-amber-700 hover:bg-amber-600 text-white p-4 rounded-xl flex items-center gap-4 transition-all shadow-lg active:scale-95 mb-3">
+                        <div class="text-left flex-1">
+                            <h4 class="font-bold text-base">\u{1F50D} Escanear Fotos Perdidas</h4>
+                            <p class="text-xs text-amber-300">Detecta im\xE1genes en R2 que no est\xE1n en la base de datos</p>
+                        </div>
+                    </button>
+                    <div id="orphansResult" class="hidden"></div>
+                </div>
+
+                <div class="mx-4 my-4 h-px bg-gray-800"></div>
+
+                <div class="px-4 pb-2">
+                    <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-3">\u{1F4CA} Logs de Acceso</h3>
+                    <p class="text-gray-500 text-xs mb-3">Agrupados por usuario \xB7 Haz clic para expandir</p>
+                </div>
+                <div id="logsLoading" class="flex items-center justify-center h-20 text-gray-500 text-sm">Cargando registros...</div>
+                <div id="logsGrouped" class="hidden pb-6"></div>
+
+            </div>
+        </div>
+    `,
+  dashboard: `
+        <div class="flex flex-col h-full relative">
+            <div id="loadingOverlay" class="absolute inset-0 bg-black/80 z-50 flex-col items-center justify-center hidden">
+                <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary mb-4"></div>
+                <p class="text-white font-semibold animate-pulse">Procesando imagen...</p>
+            </div>
+
+            <!-- Modal selecci\xF3n (mobile bottom sheet / desktop centrado) -->
+            <div id="folderModal" class="fixed inset-0 bg-black/70 z-40 hidden flex items-end md:items-center md:justify-center md:p-8">
+                <div class="w-full md:max-w-md bg-gray-800 border border-gray-700 md:rounded-2xl rounded-t-2xl p-6 pb-8 shadow-2xl">
+                    <p class="text-gray-400 text-xs mb-1">Secci\xF3n seleccionada:</p>
+                    <h3 id="modalFolderName" class="text-white font-bold text-base mb-5 leading-tight"></h3>
+                    <div class="grid grid-cols-2 gap-3 mb-4" id="modalBtnGrid">
+                        <button id="modalBtnUpload" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-4 rounded-xl flex flex-col items-center gap-2 transition-all active:scale-95">
+                            <span class="text-2xl">\u{1F4F8}</span>
+                            <span class="text-sm">Subir Captura</span>
+                        </button>
+                        <button id="modalBtnTest" class="bg-primary hover:bg-blue-600 text-white font-bold py-4 rounded-xl flex flex-col items-center gap-2 transition-all active:scale-95">
+                            <span class="text-2xl">\u{1F4DD}</span>
+                            <span class="text-sm">Practicar Test</span>
+                        </button>
+                    </div>
+                    <button id="modalBtnClose" class="w-full py-3 text-gray-400 hover:text-white text-sm transition-colors">Cancelar</button>
+                </div>
+            </div>
+
+            <!-- Vista mobile: lista con header y barra progreso -->
+            <div class="flex flex-col h-full md:hidden">
+                <div class="flex-1 p-4 flex flex-col items-center justify-start relative pt-12 overflow-y-auto pb-24">
+                    <div class="absolute top-4 right-4 flex items-center gap-3">
+                        <button id="btnBackToHome" class="text-gray-400 hover:text-white transition-colors text-sm">\u2190 Men\xFA</button>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-1">\xA1A por el Apto!</h2>
+                    <p id="userGreeting" class="text-gray-400 text-xs mb-4"></p>
+                    <div class="w-full mb-4">
+                        <p class="text-gray-500 text-xs mb-2">Selecciona un m\xF3dulo:</p>
+                        <div id="folderGrid" class="grid grid-cols-1 gap-1 w-full"></div>
+                    </div>
+                    <input type="file" id="photoUpload" accept="image/*" multiple class="hidden">
+                </div>
+                <div class="w-full bg-gray-900 border-t border-gray-800 p-4">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-gray-400">Preguntas Totales</span>
+                        <span id="progressText" class="font-bold text-white">0</span>
+                    </div>
+                    <div class="text-center text-xs text-gray-600 mt-2">v1.0.0</div>
+                </div>
+            </div>
+
+            <!-- Vista desktop: panel de bienvenida con instrucciones -->
+            <div class="hidden md:flex flex-col h-full items-center justify-center p-12 text-center">
+                <div style="font-size:72px;margin-bottom:24px;">\u{1F4CB}</div>
+                <h2 style="font-size:28px;font-weight:800;color:#fff;margin-bottom:12px;">\xA1A por el Apto!</h2>
+                <p style="color:rgba(148,163,184,0.7);font-size:15px;max-width:360px;line-height:1.6;">Elige cualquier test del panel izquierdo para empezar a practicar.</p>
+                <!-- Elementos ocultos para compatibilidad JS -->
+                <p id="userGreeting" class="hidden"></p>
+                <div id="folderGrid" class="hidden"></div>
+                <input type="file" id="photoUpload" accept="image/*" multiple class="hidden">
+                <span id="progressText" class="hidden">0</span>
+                <button id="btnBackToHome" class="hidden">\u2190 Men\xFA</button>
+            </div>
+        </div>
+    `,
+  gallery: `
+        <div class="flex flex-col h-full relative overflow-hidden bg-black">
+            <div class="w-full bg-gray-900 p-4 flex items-center justify-between shrink-0 shadow-lg relative z-10">
+                <button id="btnBackToDashFromGallery" class="text-primary font-bold flex items-center gap-2">&larr; Men\xFA</button>
+                <h2 class="text-xl font-bold">Galer\xEDa</h2>
+                <div class="w-8"></div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4">
+                <div id="galleryContainer" class="grid grid-cols-2 gap-4"></div>
+                <div id="galleryEmpty" class="hidden text-center text-gray-500 mt-10">No hay im\xE1genes.</div>
+            </div>
+
+            <!-- Lightbox -->
+            <div id="galleryLightbox" class="fixed inset-0 z-50 hidden flex-col" style="background:rgba(0,0,0,0.95);">
+                <!-- Header del lightbox -->
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;">
+                    <span id="lightboxFolder" style="font-size:12px;color:rgba(148,163,184,0.7);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+                    <span id="lightboxCounter" style="font-size:13px;color:rgba(148,163,184,0.6);font-variant-numeric:tabular-nums;">1 / 1</span>
+                    <button id="lightboxClose" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:background 0.2s;">\u2715</button>
+                </div>
+                <!-- Imagen principal -->
+                <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;">
+                    <img id="lightboxImg" src="" alt="" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.6);">
+                </div>
+                <!-- Navegaci\xF3n -->
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-top:1px solid rgba(255,255,255,0.08);flex-shrink:0;gap:12px;">
+                    <button id="lightboxPrev" style="flex:1;padding:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;">\u2190 Anterior</button>
+                    <button id="lightboxNext" style="flex:1;padding:12px;background:#3b82f6;border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;">Siguiente \u2192</button>
+                </div>
+            </div>
+        </div>
+    `,
+  review: `
+        <div class="flex flex-col h-full relative overflow-hidden bg-black">
+            <!-- Header: mobile muestra t\xEDtulo del test, desktop es minimal -->
+            <div class="w-full bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between shrink-0 shadow-lg relative z-10">
+                <button id="btnBackToDash" class="text-primary font-bold flex items-center gap-2 text-sm">&larr; Men\xFA</button>
+                <h2 id="reviewFolderTitle" class="text-sm font-semibold text-gray-300 truncate max-w-xs text-center">Test</h2>
+                <div id="reviewCounter" class="text-xs text-gray-500 font-mono">1 / 1</div>
+            </div>
+
+            <!-- \xC1rea de contenido principal -->
+            <div id="reviewContent" class="hidden flex-1 flex flex-col overflow-hidden">
+                <!-- Imagen de la flashcard -->
+                <div id="imageContainer" class="flex-1 flex items-center justify-center p-4 md:p-8 overflow-hidden">
+                    <img id="flashcardImage" src="" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl" style="max-height:calc(100vh - 160px);">
+                </div>
+            </div>
+
+            <!-- Estado vac\xEDo -->
+            <div id="reviewEmptyState" class="flex-1 w-full flex flex-col items-center justify-center p-6 text-center">
+                <div style="font-size:56px;margin-bottom:16px;">\u{1F4ED}</div>
+                <h2 class="text-2xl font-bold mb-4 text-white">\xA1No hay im\xE1genes!</h2>
+                <p class="text-gray-400 mb-8 max-w-xs">No hay preguntas en esta carpeta todav\xEDa.</p>
+                <button id="btnEmptyBack" class="w-full max-w-sm bg-primary hover:bg-blue-600 font-bold py-3 px-4 rounded-lg transition-colors">Volver al Men\xFA</button>
+            </div>
+
+            <!-- Barra de navegaci\xF3n inferior -->
+            <div id="navigationBar" class="hidden w-full bg-gray-900 border-t border-gray-800 p-3 flex items-center justify-between gap-3 shrink-0">
+                <button id="btnPrevImage" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-xl transition-colors flex-1">&larr; Anterior</button>
+                <div id="navCounter" class="text-xs text-gray-500 font-mono text-center min-w-16">1 / 1</div>
+                <button id="btnNextImage" class="bg-primary hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition-colors flex-1">Siguiente &rarr;</button>
+            </div>
+        </div>
+    `
+};
+var render = (viewName) => {
+  const appDiv = document.getElementById("app");
+  if (appDiv)
+    appDiv.innerHTML = views[viewName];
+  const sidebar = document.getElementById("desktop-sidebar");
+  if (sidebar && isDesktop()) {
+    const showSidebar = viewName === "dashboard" || viewName === "review";
+    sidebar.style.display = showSidebar ? "flex" : "none";
+    if (showSidebar && state.user)
+      buildDesktopSidebar();
+  }
+  attachEvents(viewName);
+};
+var logActivity = async (sectionOrEmail, action, sectionOpt) => {
+  let email;
+  let section;
+  if (sectionOpt !== void 0) {
+    email = sectionOrEmail;
+    section = sectionOpt;
+  } else {
+    email = state.user?.email || "anonymous";
+    section = sectionOrEmail;
+  }
+  try {
+    await fetch("/api/log-activity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, section, action, user_agent: navigator.userAgent })
+    });
+  } catch (e) {
+  }
+};
+var attachEvents = (viewName) => {
+  if (viewName === "login") {
+    document.getElementById("btnTogglePass")?.addEventListener("click", () => {
+      const pwd = document.getElementById("loginPassword");
+      const btn = document.getElementById("btnTogglePass");
+      if (pwd.type === "password") {
+        pwd.type = "text";
+        btn.textContent = "\u{1F512}";
+      } else {
+        pwd.type = "password";
+        btn.textContent = "\u{1F441}";
+      }
+    });
+    document.getElementById("loginEmail")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter")
+        document.getElementById("loginPassword")?.focus();
+    });
+    document.getElementById("loginPassword")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter")
+        document.getElementById("btnLogin")?.click();
+    });
+    document.getElementById("btnForgotToggle")?.addEventListener("click", () => {
+      const sec = document.getElementById("forgotSection");
+      if (sec) {
+        const isHidden = sec.classList.contains("hidden");
+        sec.classList.toggle("hidden", !isHidden);
+        if (!isHidden) {
+          document.getElementById("forgotEmail").value = "";
+          document.getElementById("forgotNewPassword").value = "";
+          const fe = document.getElementById("forgotError");
+          if (fe)
+            fe.classList.add("hidden");
+          const fs = document.getElementById("forgotSuccess");
+          if (fs)
+            fs.classList.add("hidden");
+        }
+      }
+    });
+    document.getElementById("btnLogin")?.addEventListener("click", async () => {
+      const emailEl = document.getElementById("loginEmail");
+      const pwdEl = document.getElementById("loginPassword");
+      const errorEl = document.getElementById("loginError");
+      const email = emailEl.value.trim();
+      const password = pwdEl.value;
+      if (!email) {
+        if (errorEl) {
+          errorEl.textContent = "Ingresa un email para continuar";
+          errorEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (!password) {
+        if (errorEl) {
+          errorEl.textContent = "Introduce tu contrase\xF1a";
+          errorEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (errorEl)
+        errorEl.classList.add("hidden");
+      const btn = document.getElementById("btnLogin");
+      btn.textContent = "Verificando...";
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, user_agent: navigator.userAgent })
+        });
+        const data = await res.json();
+        if (data.success) {
+          state.user = { email: data.email };
+          state.userPassword = password;
+          if (!state.currentFolder)
+            state.currentFolder = FOLDERS[0];
+          render("home");
+        } else {
+          if (data.error && (data.error.includes("al menos") || data.error.includes("letra") || data.error.includes("n\xFAmero"))) {
+            document.getElementById("firstTimeHint")?.classList.remove("hidden");
+          }
+          if (errorEl) {
+            errorEl.textContent = data.error || "Contrase\xF1a incorrecta";
+            errorEl.classList.remove("hidden");
+          }
+          btn.textContent = "Acceder \u2192";
+          btn.disabled = false;
+        }
+      } catch (e) {
+        if (errorEl) {
+          errorEl.textContent = "Error de conexi\xF3n. Int\xE9ntalo de nuevo.";
+          errorEl.classList.remove("hidden");
+        }
+        btn.textContent = "Acceder \u2192";
+        btn.disabled = false;
+      }
+    });
+    document.getElementById("btnResetPassword")?.addEventListener("click", async () => {
+      const forgotEl = document.getElementById("forgotEmail");
+      const forgotPwdEl = document.getElementById("forgotNewPassword");
+      const forgotErrorEl = document.getElementById("forgotError");
+      const forgotSuccessEl = document.getElementById("forgotSuccess");
+      const email = forgotEl.value.trim();
+      const newPwd = forgotPwdEl.value;
+      if (!email) {
+        if (forgotErrorEl) {
+          forgotErrorEl.textContent = "Ingresa tu email";
+          forgotErrorEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (!newPwd || newPwd.length < 8) {
+        if (forgotErrorEl) {
+          forgotErrorEl.textContent = "La contrase\xF1a debe tener al menos 8 caracteres";
+          forgotErrorEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (!/^[a-zA-Z0-9]+$/.test(newPwd)) {
+        if (forgotErrorEl) {
+          forgotErrorEl.textContent = "Solo letras y n\xFAmeros (sin espacios ni s\xEDmbolos)";
+          forgotErrorEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (forgotErrorEl)
+        forgotErrorEl.classList.add("hidden");
+      if (forgotSuccessEl)
+        forgotSuccessEl.classList.add("hidden");
+      const btn = document.getElementById("btnResetPassword");
+      btn.textContent = "Guardando...";
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, new_password: newPwd })
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (forgotSuccessEl)
+            forgotSuccessEl.classList.remove("hidden");
+          forgotEl.value = "";
+          forgotPwdEl.value = "";
+        } else {
+          if (forgotErrorEl) {
+            forgotErrorEl.textContent = data.error || "No se pudo cambiar la clave";
+            forgotErrorEl.classList.remove("hidden");
+          }
+        }
+      } catch (e) {
+        if (forgotErrorEl) {
+          forgotErrorEl.textContent = "Error de conexi\xF3n";
+          forgotErrorEl.classList.remove("hidden");
+        }
+      } finally {
+        btn.textContent = "\u{1F504} Cambiar contrase\xF1a";
+        btn.disabled = false;
+      }
+    });
+  }
+  if (viewName === "home") {
+    const label = document.getElementById("homeUserLabel");
+    if (label && state.user?.email)
+      label.textContent = state.user.email;
+    if (state.user?.email === "ncarrillok@gmail.com") {
+      document.getElementById("btnGoAdmin")?.classList.remove("hidden");
+    }
+    document.getElementById("btnHomeLogout")?.addEventListener("click", async () => {
+      await logActivity(state.user?.email || "", "logout", "home");
+      state.user = null;
+      state.userPassword = "";
+      render("login");
+    });
+    document.getElementById("btnGoCarnetC")?.addEventListener("click", async () => {
+      await logActivity("carnet-c", "enter");
+      await loadProgress();
+      render("dashboard");
+    });
+    document.getElementById("btnGoCAP")?.addEventListener("click", async () => {
+      await logActivity("cap", "enter");
+      render("cap");
+    });
+    document.getElementById("btnGoAdmin")?.addEventListener("click", async () => {
+      render("admin");
+    });
+  }
+  if (viewName === "cap") {
+    document.getElementById("btnBackFromCAP")?.addEventListener("click", () => render("home"));
+  }
+  if (viewName === "admin") {
+    document.getElementById("btnBackFromAdmin")?.addEventListener("click", () => render("home"));
+    document.getElementById("btnAdminGallery")?.addEventListener("click", () => {
+      state.galleryFrom = "admin";
+      render("gallery");
+    });
+    const adminEmail = state.user?.email || "";
+    const adminPwd = state.userPassword || "";
+    const loadUsers = async () => {
+      const usersLoading = document.getElementById("usersLoading");
+      const usersContainer = document.getElementById("usersContainer");
+      const usersBody = document.getElementById("usersBody");
+      try {
+        const res = await fetch(`/api/admin-users?email=${encodeURIComponent(adminEmail)}&password=${encodeURIComponent(adminPwd)}`);
+        const data = await res.json();
+        if (data.success && usersBody && usersContainer && usersLoading) {
+          usersLoading.classList.add("hidden");
+          usersContainer.classList.remove("hidden");
+          usersBody.innerHTML = "";
+          if (data.users.length === 0) {
+            usersBody.innerHTML = '<tr><td colspan="3" class="px-3 py-4 text-center text-gray-500">No hay usuarios registrados</td></tr>';
+          } else {
+            data.users.forEach((u, i) => {
+              const isActive = u.is_active !== 0;
+              const hasPwd = !u.is_first_login && u.password_hash !== null;
+              let estadoBadge = "";
+              if (!isActive) {
+                estadoBadge = '<span class="inline-flex items-center gap-1 bg-red-500/20 text-red-400 text-xs font-bold px-2 py-0.5 rounded-full">\u{1F534} Inactivo</span>';
+              } else if (u.is_first_login || !hasPwd) {
+                estadoBadge = '<span class="inline-flex items-center gap-1 bg-amber-500/20 text-amber-400 text-xs font-bold px-2 py-0.5 rounded-full">\u23F3 Sin clave</span>';
+              } else {
+                estadoBadge = '<span class="inline-flex items-center gap-1 bg-green-500/20 text-green-400 text-xs font-bold px-2 py-0.5 rounded-full">\u2705 Activo</span>';
+              }
+              const rowBg = i % 2 === 0 ? "bg-gray-900" : "bg-gray-950";
+              const tr = document.createElement("tr");
+              tr.className = rowBg;
+              tr.dataset.email = u.email;
+              tr.dataset.active = isActive ? "1" : "0";
+              tr.innerHTML = `
+                                <td class="px-3 py-2 text-gray-300 text-xs">${u.email}</td>
+                                <td class="px-3 py-2 text-center">${estadoBadge}</td>
+                                <td class="px-3 py-2 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button class="btnResetUserPwd text-xs bg-amber-600/80 hover:bg-amber-500 text-white font-semibold px-2 py-1 rounded-lg transition-colors whitespace-nowrap" data-email="${u.email}">
+                                            \u{1F511} Reset clave
+                                        </button>
+                                        <button class="btnToggleUser text-xs font-semibold px-2 py-1 rounded-lg transition-colors whitespace-nowrap ${isActive ? "bg-red-600/80 hover:bg-red-500 text-white" : "bg-green-600/80 hover:bg-green-500 text-white"}" data-email="${u.email}" data-active="${isActive ? "1" : "0"}">
+                                            ${isActive ? "\u{1F6AB} Desactivar" : "\u2705 Activar"}
+                                        </button>
+                                        ${u.email !== adminEmail ? `
+                                        <button class="btnDeleteUser text-xs bg-gray-700/80 hover:bg-red-700 text-gray-400 hover:text-white font-semibold px-2 py-1 rounded-lg transition-colors whitespace-nowrap border border-gray-600 hover:border-red-500" data-email="${u.email}">
+                                            \u{1F5D1}\uFE0F Borrar
+                                        </button>` : ""}
+                                    </div>
+                                </td>
+                            `;
+              usersBody.appendChild(tr);
+            });
+            usersBody.querySelectorAll(".btnResetUserPwd").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                const email = e.currentTarget.dataset.email;
+                if (!confirm(`\xBFResetear la clave de ${email}?
+El usuario deber\xE1 crear una nueva contrase\xF1a en su pr\xF3ximo acceso.`))
+                  return;
+                try {
+                  const res2 = await fetch("/api/admin-reset-user", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, admin_email: adminEmail, admin_password: adminPwd })
+                  });
+                  const data2 = await res2.json();
+                  if (data2.success) {
+                    alert(`\u2705 Clave reseteada. ${email} deber\xE1 crear una nueva contrase\xF1a.`);
+                    loadUsers();
+                  } else {
+                    alert("Error: " + (data2.error || "No se pudo resetear"));
+                  }
+                } catch (e2) {
+                  alert("Error de conexi\xF3n");
+                }
+              });
+            });
+            usersBody.querySelectorAll(".btnToggleUser").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                const el = e.currentTarget;
+                const email = el.dataset.email;
+                const currentlyActive = el.dataset.active === "1";
+                const newState = !currentlyActive;
+                const accion = newState ? "activar" : "desactivar";
+                if (!confirm(`\xBFQuieres ${accion} la cuenta de ${email}?`))
+                  return;
+                try {
+                  const res2 = await fetch("/api/admin-toggle-user", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, admin_email: adminEmail, admin_password: adminPwd, is_active: newState })
+                  });
+                  const data2 = await res2.json();
+                  if (data2.success) {
+                    alert(`\u2705 Cuenta ${newState ? "activada" : "desactivada"}.`);
+                    loadUsers();
+                  } else {
+                    alert("Error: " + (data2.error || "No se pudo cambiar"));
+                  }
+                } catch (e2) {
+                  alert("Error de conexi\xF3n");
+                }
+              });
+            });
+            usersBody.querySelectorAll(".btnDeleteUser").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                const email = e.currentTarget.dataset.email;
+                if (!confirm(`\u26A0\uFE0F \xBFBORRAR permanentemente la cuenta de ${email}?
+
+Esta acci\xF3n NO se puede deshacer.`))
+                  return;
+                try {
+                  const res2 = await fetch("/api/admin-delete-user", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, admin_email: adminEmail, admin_password: adminPwd })
+                  });
+                  const data2 = await res2.json();
+                  if (data2.success) {
+                    alert(`\u2705 Usuario ${email} borrado permanentemente.`);
+                    loadUsers();
+                  } else {
+                    alert("Error: " + (data2.error || "No se pudo borrar"));
+                  }
+                } catch (e2) {
+                  alert("Error de conexi\xF3n");
+                }
+              });
+            });
+          }
+        }
+      } catch (e) {
+        if (usersLoading)
+          usersLoading.textContent = "Error al cargar usuarios";
+      }
+    };
+    const loadLogs = async () => {
+      const logsLoading = document.getElementById("logsLoading");
+      const logsGrouped = document.getElementById("logsGrouped");
+      try {
+        const res = await fetch(`/api/admin-logs?email=${encodeURIComponent(adminEmail)}&password=${encodeURIComponent(adminPwd)}`);
+        const data = await res.json();
+        if (!data.success || !logsGrouped || !logsLoading)
+          return;
+        logsLoading.classList.add("hidden");
+        logsGrouped.classList.remove("hidden");
+        logsGrouped.innerHTML = "";
+        const logs = data.logs || [];
+        const parseUA = (ua) => {
+          if (!ua)
+            return "Desconocido";
+          let device = "Desktop";
+          if (/Mobile|Android|iPhone/.test(ua))
+            device = "M\xF3vil";
+          if (/iPad/.test(ua))
+            device = "Tablet";
+          let os = "Desconocido";
+          if (/Windows/.test(ua))
+            os = "Windows";
+          else if (/Mac OS/.test(ua))
+            os = "Mac";
+          else if (/Android/.test(ua))
+            os = "Android";
+          else if (/iPhone/.test(ua))
+            os = "iPhone";
+          else if (/iPad/.test(ua))
+            os = "iPad";
+          else if (/Linux/.test(ua))
+            os = "Linux";
+          let browser = "Desconocido";
+          if (/Edg/.test(ua))
+            browser = "Edge";
+          else if (/Chrome/.test(ua))
+            browser = "Chrome";
+          else if (/Firefox/.test(ua))
+            browser = "Firefox";
+          else if (/Safari/.test(ua))
+            browser = "Safari";
+          return `${device} \xB7 ${os} \xB7 ${browser}`;
+        };
+        const fmtDuration = (ms) => {
+          if (ms < 0)
+            return "-";
+          const totalSec = Math.floor(ms / 1e3);
+          const h = Math.floor(totalSec / 3600);
+          const m = Math.floor(totalSec % 3600 / 60);
+          const s = totalSec % 60;
+          if (h > 0)
+            return `${h}h ${m}m`;
+          if (m > 0)
+            return `${m}m ${s}s`;
+          return `${s}s`;
+        };
+        const actionLabel = (action, section) => {
+          if (action === "login")
+            return { text: "\u{1F7E2} Login", color: "text-green-400" };
+          if (action === "logout")
+            return { text: "\u{1F534} Logout", color: "text-red-400" };
+          if (action === "enter")
+            return { text: `\u{1F7E1} ${section || "Acceso"}`, color: "text-yellow-400" };
+          return { text: action || "-", color: "text-gray-400" };
+        };
+        const logsChron = [...logs].reverse();
+        const durMap = {};
+        const loginStack = {};
+        logsChron.forEach((log) => {
+          const t = new Date(log.accessed_at).getTime();
+          if (log.action === "login") {
+            if (!loginStack[log.email])
+              loginStack[log.email] = [];
+            loginStack[log.email].push({ id: log.id, t });
+          } else if (log.action === "logout") {
+            const stack = loginStack[log.email];
+            if (stack && stack.length > 0) {
+              const last = stack.pop();
+              durMap[last.id] = fmtDuration(t - last.t);
+            }
+          }
+        });
+        Object.values(loginStack).forEach((stack) => {
+          stack.forEach((entry) => {
+            durMap[entry.id] = "Activa";
+          });
+        });
+        const grouped = {};
+        logs.forEach((log) => {
+          if (!grouped[log.email])
+            grouped[log.email] = [];
+          grouped[log.email].push(log);
+        });
+        if (Object.keys(grouped).length === 0) {
+          logsGrouped.innerHTML = '<p class="text-center text-gray-500 py-8 text-sm">No hay registros de acceso</p>';
+          return;
+        }
+        let groupIndex = 0;
+        Object.entries(grouped).forEach(([email, userLogs]) => {
+          const groupId = `logGroup_${groupIndex++}`;
+          const header = document.createElement("div");
+          header.className = "flex items-center justify-between px-4 py-3 bg-gray-800 cursor-pointer hover:bg-gray-700 border-b border-gray-700 select-none transition-colors";
+          header.innerHTML = `
+                        <div class="flex items-center gap-3 flex-1 min-w-0">
+                            <span class="text-white font-semibold text-sm truncate">${email}</span>
+                            <span class="bg-blue-600/80 text-white text-xs font-bold px-2 py-0.5 rounded-full shrink-0">${userLogs.length}</span>
+                        </div>
+                        <span id="${groupId}_arrow" class="text-gray-400 text-sm ml-2 transition-transform duration-200 shrink-0">\u25B6</span>
+                    `;
+          const detail = document.createElement("div");
+          detail.id = groupId;
+          detail.className = "hidden overflow-x-auto";
+          const table = document.createElement("table");
+          table.className = "w-full text-xs";
+          table.innerHTML = `
+                        <thead class="bg-gray-900/80">
+                            <tr>
+                                <th class="px-3 py-2 text-left text-gray-400 font-semibold whitespace-nowrap">Fecha</th>
+                                <th class="px-3 py-2 text-left text-gray-400 font-semibold whitespace-nowrap">Hora</th>
+                                <th class="px-3 py-2 text-left text-gray-400 font-semibold whitespace-nowrap">Acci\xF3n</th>
+                                <th class="px-3 py-2 text-left text-gray-400 font-semibold whitespace-nowrap">Secci\xF3n</th>
+                                <th class="px-3 py-2 text-left text-gray-400 font-semibold whitespace-nowrap">Dispositivo</th>
+                                <th class="px-3 py-2 text-left text-gray-400 font-semibold whitespace-nowrap">Sesi\xF3n</th>
+                            </tr>
+                        </thead>
+                    `;
+          const tbody = document.createElement("tbody");
+          tbody.className = "divide-y divide-gray-800";
+          userLogs.forEach((log, i) => {
+            const dt = new Date(log.accessed_at);
+            const fecha = dt.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "2-digit" });
+            const hora = dt.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const { text: actionText, color: actionColor } = actionLabel(log.action, log.section);
+            const device = parseUA(log.user_agent);
+            const dur = log.action === "login" ? durMap[log.id] || "\u2014" : "\u2014";
+            const rowBg = i % 2 === 0 ? "bg-gray-900" : "bg-gray-950";
+            const tr = document.createElement("tr");
+            tr.className = `${rowBg} hover:bg-gray-800 transition-colors`;
+            tr.innerHTML = `
+                            <td class="px-3 py-2 text-gray-400 whitespace-nowrap">${fecha}</td>
+                            <td class="px-3 py-2 text-gray-400 whitespace-nowrap">${hora}</td>
+                            <td class="px-3 py-2 ${actionColor} font-medium whitespace-nowrap">${actionText}</td>
+                            <td class="px-3 py-2 text-gray-500 whitespace-nowrap">${log.section || "\u2014"}</td>
+                            <td class="px-3 py-2 text-gray-500 whitespace-nowrap">${device}</td>
+                            <td class="px-3 py-2 text-blue-400 font-medium whitespace-nowrap">${dur}</td>
+                        `;
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          detail.appendChild(table);
+          let isExpanded = false;
+          header.addEventListener("click", () => {
+            isExpanded = !isExpanded;
+            detail.classList.toggle("hidden", !isExpanded);
+            const arrow = document.getElementById(`${groupId}_arrow`);
+            if (arrow)
+              arrow.style.transform = isExpanded ? "rotate(90deg)" : "";
+          });
+          logsGrouped.appendChild(header);
+          logsGrouped.appendChild(detail);
+        });
+      } catch (e) {
+        if (logsLoading)
+          logsLoading.textContent = "Error al cargar logs";
+      }
+    };
+    const setupOrphansUI = () => {
+      const btnCheck = document.getElementById("btnCheckOrphans");
+      const resultDiv = document.getElementById("orphansResult");
+      if (!btnCheck || !resultDiv)
+        return;
+      btnCheck.addEventListener("click", async () => {
+        const btnText = btnCheck.querySelector("h4");
+        const originalText = btnText.textContent;
+        btnText.textContent = "\u23F3 Escaneando... (puede tardar)";
+        btnCheck.disabled = true;
+        resultDiv.classList.add("hidden");
+        try {
+          const res = await fetch(`/api/r2-orphans?email=${encodeURIComponent(adminEmail)}&password=${encodeURIComponent(adminPwd)}`);
+          const data = await res.json();
+          if (data.success) {
+            if (data.total === 0) {
+              resultDiv.innerHTML = '<div class="bg-green-500/20 text-green-400 p-3 rounded-lg text-sm text-center">\u2705 No se encontraron fotos perdidas. Todo est\xE1 sincronizado.</div>';
+            } else {
+              let html = `<div class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl">`;
+              html += `<p class="text-amber-400 text-sm font-bold mb-2">\u26A0\uFE0F Se encontraron ${data.total} fotos perdidas</p>`;
+              html += `<p class="text-gray-400 text-xs mb-4">A continuaci\xF3n, selecciona a qu\xE9 test pertenece cada foto y pulsa "Recuperar seleccionadas".</p>`;
+              html += `<div class="max-h-96 overflow-y-auto pr-2 flex flex-col gap-3 mb-4">`;
+              data.orphans.forEach((o, idx) => {
+                html += `
+                                <div class="bg-gray-800 rounded-lg p-2 flex gap-3 items-center border border-gray-700 orphan-item" data-key="${o.key}">
+                                    <div class="w-16 h-16 shrink-0 bg-black rounded overflow-hidden cursor-pointer" onclick="window.open('${o.url}', '_blank')">
+                                        <img src="${o.url}" class="w-full h-full object-cover" />
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-[10px] text-gray-500 truncate mb-1" title="${o.key}">${o.key.split("-").pop() || o.key}</p>
+                                        <select class="orphan-select w-full bg-gray-900 border border-gray-600 text-white text-xs rounded p-1.5 focus:border-amber-500 outline-none">
+                                            <option value="">Ignorar (no recuperar)</option>
+                                            ${FOLDERS.map((f) => `<option value="${f}">${f}</option>`).join("")}
+                                        </select>
+                                    </div>
+                                </div>`;
+              });
+              html += `</div>`;
+              html += `<button id="btnRecoverOrphans" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-lg transition-colors text-sm shadow-lg active:scale-95">Recuperar Fotos Asignadas</button>`;
+              html += `</div>`;
+              resultDiv.innerHTML = html;
+              setTimeout(() => {
+                document.getElementById("btnRecoverOrphans")?.addEventListener("click", async (e) => {
+                  const btn = e.target;
+                  const assignments = [];
+                  document.querySelectorAll(".orphan-item").forEach((el) => {
+                    const key = el.dataset.key;
+                    const select = el.querySelector(".orphan-select");
+                    if (key && select.value) {
+                      assignments.push({ key, folder: select.value });
+                    }
+                  });
+                  if (assignments.length === 0) {
+                    return alert("Debes seleccionar al menos una carpeta para recuperar.");
+                  }
+                  btn.textContent = "\u23F3 Recuperando...";
+                  btn.disabled = true;
+                  try {
+                    const rRes = await fetch("/api/recover-all-orphans", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        admin_email: adminEmail,
+                        admin_password: adminPwd,
+                        assignments
+                      })
+                    });
+                    const rData = await rRes.json();
+                    if (rData.success) {
+                      alert(`\u2705 Recuperadas: ${rData.recovered}
+\u274C Omitidas/Error: ${rData.skipped}`);
+                      btnCheck.click();
+                    } else {
+                      alert("Error: " + (rData.error || "Desconocido"));
+                    }
+                  } catch (err) {
+                    alert("Error de red");
+                  } finally {
+                    btn.textContent = "Recuperar Fotos Asignadas";
+                    btn.disabled = false;
+                  }
+                });
+              }, 100);
+            }
+            resultDiv.classList.remove("hidden");
+          } else {
+            alert("Error al escanear: " + (data.error || "Desconocido"));
+          }
+        } catch (e) {
+          alert("Error de conexi\xF3n");
+        } finally {
+          btnText.textContent = originalText;
+          btnCheck.disabled = false;
+        }
+      });
+    };
+    loadUsers();
+    loadLogs();
+    setupOrphansUI();
+  }
+  if (viewName === "dashboard") {
+    const greeting = document.getElementById("userGreeting");
+    if (greeting && state.user?.email)
+      greeting.textContent = `Sesi\xF3n: ${state.user.email}`;
+    const toggleLoading = (show) => {
+      const overlay = document.getElementById("loadingOverlay");
+      if (overlay)
+        overlay.className = show ? "absolute inset-0 bg-black/80 z-50 flex flex-col items-center justify-center" : "absolute inset-0 bg-black/80 z-50 flex-col items-center justify-center hidden";
+    };
+    const buildFolderGrid = async () => {
+      let counts = {};
+      let total = 0;
+      try {
+        const res = await fetch("/api/gallery");
+        const data = await res.json();
+        if (data.success) {
+          total = data.questions.length;
+          data.questions.forEach((q) => {
+            counts[q.folder] = (counts[q.folder] || 0) + 1;
+          });
+        }
+      } catch (e) {
+      }
+      updateTotalQuestionsUI(total);
+      const grid = document.getElementById("folderGrid");
+      if (!grid)
+        return;
+      grid.innerHTML = "";
+      const simulacroBtn = document.createElement("button");
+      simulacroBtn.dataset.folder = "Simulacro de Examen";
+      simulacroBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-3 overflow-hidden bg-yellow-400 text-black animate-pulse hover:bg-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500";
+      simulacroBtn.innerHTML = '<span class="text-sm font-extrabold leading-tight truncate flex-1 pr-1">\u{1F393} Simulacro de Examen (Aleatorio)</span>';
+      simulacroBtn.addEventListener("click", () => {
+        state.currentFolder = "Simulacro de Examen";
+        const modal = document.getElementById("folderModal");
+        const modalTitle = document.getElementById("modalFolderName");
+        if (modal && modalTitle) {
+          modalTitle.textContent = "Simulacro de Examen";
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      });
+      grid.appendChild(simulacroBtn);
+      FOLDERS.forEach((f) => {
+        const count = counts[f] || 0;
+        const isEmpty = count === 0;
+        const btn = document.createElement("button");
+        btn.dataset.folder = f;
+        btn.className = [
+          "relative flex items-center justify-between rounded-lg px-2 py-1 text-left transition-all w-full h-10 overflow-hidden",
+          isEmpty ? "bg-gray-900 border-2 border-red-500 text-red-400 animate-pulse hover:animate-none hover:border-red-400" : "bg-gray-800 border border-gray-600 text-white hover:bg-gray-700 hover:border-primary"
+        ].join(" ");
+        btn.innerHTML = `
+                    <span class="text-xs font-semibold leading-tight truncate flex-1 pr-1">${f}</span>
+                    <span class="text-xs shrink-0 ${isEmpty ? "text-red-500" : "text-gray-500"}">(${count})</span>
+                `;
+        btn.addEventListener("click", () => {
+          state.currentFolder = f;
+          const modal = document.getElementById("folderModal");
+          const modalTitle = document.getElementById("modalFolderName");
+          if (modal && modalTitle) {
+            modalTitle.textContent = f;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+          }
+        });
+        grid.appendChild(btn);
+      });
+      if (isDesktop())
+        updateSidebarCounts(counts);
+    };
+    buildFolderGrid();
+    if (isDesktop()) {
+    }
+    const isAdmin = state.user?.email === "ncarrillok@gmail.com";
+    const uploadBtn = document.getElementById("modalBtnUpload");
+    const testBtn = document.getElementById("modalBtnTest");
+    const modalGrid = document.getElementById("modalBtnGrid");
+    if (!isAdmin && uploadBtn && testBtn && modalGrid) {
+      uploadBtn.classList.add("hidden");
+      modalGrid.className = "grid grid-cols-1 gap-3 mb-4";
+      testBtn.className = "w-full bg-primary hover:bg-blue-600 text-white font-bold py-4 rounded-xl flex flex-col items-center gap-2 transition-all active:scale-95";
+    }
+    const closeModal = () => {
+      const modal = document.getElementById("folderModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    };
+    document.getElementById("folderModal")?.addEventListener("click", (e) => {
+      if (e.target === document.getElementById("folderModal"))
+        closeModal();
+    });
+    document.getElementById("modalBtnClose")?.addEventListener("click", closeModal);
+    document.getElementById("modalBtnUpload")?.addEventListener("click", () => {
+      closeModal();
+      document.getElementById("photoUpload")?.click();
+    });
+    document.getElementById("modalBtnTest")?.addEventListener("click", () => {
+      closeModal();
+      render("review");
+    });
+    const handleUpload = async (e) => {
+      const files = Array.from(e.target.files);
+      if (files.length === 0)
+        return;
+      const folder = state.currentFolder;
+      if (!folder)
+        return alert("Selecciona una carpeta primero");
+      toggleLoading(true);
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const formData = new FormData();
+          formData.append("file", files[i]);
+          formData.append("email", state.user?.email || "shared");
+          formData.append("folder", folder);
+          await fetch("/api/upload-frame", { method: "POST", body: formData });
+        }
+        await loadProgress();
+        await buildFolderGrid();
+        alert(`Subidas ${files.length} im\xE1genes a ${folder}`);
+      } catch (err) {
+        alert("Error: " + err);
+      } finally {
+        toggleLoading(false);
+        e.target.value = "";
+      }
+    };
+    document.getElementById("photoUpload")?.addEventListener("change", handleUpload);
+    document.getElementById("btnLogout")?.addEventListener("click", async () => {
+      await logActivity(state.user?.email || "", "logout", "carnet-c");
+      state.user = null;
+      state.userPassword = "";
+      render("login");
+    });
+    document.getElementById("btnBackToHome")?.addEventListener("click", () => render("home"));
+    updateProgressBar();
+  }
+  if (viewName === "gallery") {
+    document.getElementById("btnBackToDashFromGallery")?.addEventListener("click", () => {
+      const origin = state.galleryFrom || "dashboard";
+      state.galleryFrom = "";
+      render(origin);
+    });
+    const container = document.getElementById("galleryContainer");
+    const emptyMsg = document.getElementById("galleryEmpty");
+    let lightboxItems = [];
+    let lightboxIndex = 0;
+    const lightbox = document.getElementById("galleryLightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    const lbCounter = document.getElementById("lightboxCounter");
+    const lbFolder = document.getElementById("lightboxFolder");
+    const openLightbox = (index) => {
+      lightboxIndex = index;
+      const item = lightboxItems[lightboxIndex];
+      lbImg.src = item.url;
+      lbFolder.textContent = item.folder;
+      lbCounter.textContent = `${lightboxIndex + 1} / ${lightboxItems.length}`;
+      lightbox.classList.remove("hidden");
+      lightbox.classList.add("flex");
+    };
+    const closeLightbox = () => {
+      lightbox.classList.add("hidden");
+      lightbox.classList.remove("flex");
+    };
+    const showPrev = () => {
+      if (lightboxIndex > 0)
+        openLightbox(lightboxIndex - 1);
+    };
+    const showNext = () => {
+      if (lightboxIndex < lightboxItems.length - 1)
+        openLightbox(lightboxIndex + 1);
+    };
+    document.getElementById("lightboxClose")?.addEventListener("click", closeLightbox);
+    document.getElementById("lightboxPrev")?.addEventListener("click", showPrev);
+    document.getElementById("lightboxNext")?.addEventListener("click", showNext);
+    lightbox?.addEventListener("click", (e) => {
+      if (e.target === lightbox)
+        closeLightbox();
+    });
+    const lbKeyHandler = (e) => {
+      if (lightbox.classList.contains("hidden"))
+        return;
+      if (e.key === "ArrowRight")
+        showNext();
+      else if (e.key === "ArrowLeft")
+        showPrev();
+      else if (e.key === "Escape")
+        closeLightbox();
+    };
+    document.addEventListener("keydown", lbKeyHandler);
+    const loadGallery = async () => {
+      try {
+        const res = await fetch("/api/gallery");
+        const data = await res.json();
+        if (data.success && data.questions.length > 0) {
+          emptyMsg?.classList.add("hidden");
+          container.innerHTML = "";
+          lightboxItems = [];
+          const grouped = {};
+          data.questions.forEach((q) => {
+            if (!grouped[q.folder])
+              grouped[q.folder] = [];
+            grouped[q.folder].push(q);
+          });
+          const orderedFolders = FOLDERS.filter((f) => grouped[f]?.length > 0);
+          Object.keys(grouped).forEach((f) => {
+            if (!orderedFolders.includes(f))
+              orderedFolders.push(f);
+          });
+          orderedFolders.forEach((folder) => {
+            const items = grouped[folder];
+            const header = document.createElement("div");
+            header.className = "col-span-2 mt-4 mb-1 px-1";
+            header.innerHTML = `
+                            <div class="flex items-center gap-2">
+                                <span class="text-white font-bold text-sm">${folder}</span>
+                                <span class="bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">(${items.length})</span>
+                            </div>
+                            <div class="h-px bg-gray-700 mt-1"></div>
+                        `;
+            container.appendChild(header);
+            const grid = document.createElement("div");
+            grid.className = "col-span-2 grid grid-cols-10 gap-1";
+            items.forEach((q) => {
+              const globalIndex = lightboxItems.length;
+              lightboxItems.push({ url: q.image_url, folder });
+              const div = document.createElement("div");
+              div.className = "relative bg-gray-800 rounded overflow-hidden h-16 cursor-pointer group";
+              div.innerHTML = `
+                                <img src="${q.image_url}" class="w-full h-full object-cover group-hover:opacity-80 transition-opacity">
+                                <button class="absolute top-0 right-0 bg-red-600 text-white rounded-bl w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity" onclick="deleteImage('${q.id}')">\u2715</button>
+                            `;
+              div.querySelector("img")?.addEventListener("click", () => openLightbox(globalIndex));
+              grid.appendChild(div);
+            });
+            container.appendChild(grid);
+          });
+        } else {
+          emptyMsg?.classList.remove("hidden");
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    window.deleteImage = async (id) => {
+      if (confirm("\xBFSeguro que quieres borrar esta imagen?")) {
+        await fetch(`/api/question?id=${id}`, { method: "DELETE" });
+        closeLightbox();
+        loadGallery();
+      }
+    };
+    loadGallery();
+  }
+  if (viewName === "review") {
+    let allQuestions = [];
+    let currentIndex = 0;
+    const contentDiv = document.getElementById("reviewContent");
+    const emptyDiv = document.getElementById("reviewEmptyState");
+    const navBar = document.getElementById("navigationBar");
+    const img = document.getElementById("flashcardImage");
+    const title = document.getElementById("reviewFolderTitle");
+    if (title)
+      title.textContent = state.currentFolder || "Todas las carpetas";
+    const goBack = () => {
+      loadProgress().then(() => render("dashboard"));
+    };
+    const updateCounter = (index, total) => {
+      const txt = `${index + 1} / ${total}`;
+      const headerCounter = document.getElementById("reviewCounter");
+      const navCounter = document.getElementById("navCounter");
+      if (headerCounter)
+        headerCounter.textContent = txt;
+      if (navCounter)
+        navCounter.textContent = txt;
+    };
+    const showQuestion = (index) => {
+      if (index < 0 || index >= allQuestions.length)
+        return;
+      img.src = allQuestions[index].image_url;
+      updateCounter(index, allQuestions.length);
+    };
+    document.getElementById("btnPrevImage")?.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        showQuestion(currentIndex);
+      }
+    });
+    document.getElementById("btnNextImage")?.addEventListener("click", () => {
+      if (currentIndex < allQuestions.length - 1) {
+        currentIndex++;
+        showQuestion(currentIndex);
+      }
+    });
+    const keyHandler = (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        if (currentIndex < allQuestions.length - 1) {
+          currentIndex++;
+          showQuestion(currentIndex);
+        }
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        if (currentIndex > 0) {
+          currentIndex--;
+          showQuestion(currentIndex);
+        }
+      }
+    };
+    document.addEventListener("keydown", keyHandler);
+    const loadQuestions = async () => {
+      try {
+        const res = await fetch("/api/gallery");
+        const data = await res.json();
+        if (data.success) {
+          if (isDesktop()) {
+            let counts = {};
+            data.questions.forEach((q) => {
+              counts[q.folder] = (counts[q.folder] || 0) + 1;
+            });
+            updateSidebarCounts(counts);
+            updateTotalQuestionsUI(data.questions.length);
+          }
+          if (data.questions.length > 0) {
+            if (state.currentFolder === "Simulacro de Examen") {
+              allQuestions = [...data.questions].sort(() => Math.random() - 0.5);
+            } else {
+              allQuestions = data.questions.filter((q) => q.folder === state.currentFolder);
+            }
+          }
+        }
+        if (allQuestions.length > 0) {
+          currentIndex = 0;
+          showQuestion(currentIndex);
+          contentDiv?.classList.remove("hidden");
+          contentDiv?.classList.add("flex");
+          navBar?.classList.remove("hidden");
+          navBar?.classList.add("flex");
+          emptyDiv?.classList.add("hidden");
+          if (isDesktop())
+            highlightSidebarFolder(state.currentFolder);
+        } else {
+          contentDiv?.classList.add("hidden");
+          navBar?.classList.add("hidden");
+          emptyDiv?.classList.remove("hidden");
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    const origGoBack = goBack;
+    document.getElementById("btnBackToDash")?.addEventListener("click", () => {
+      document.removeEventListener("keydown", keyHandler);
+      origGoBack();
+    });
+    document.getElementById("btnEmptyBack")?.addEventListener("click", () => {
+      document.removeEventListener("keydown", keyHandler);
+      origGoBack();
+    });
+    loadQuestions();
+  }
+};
+var loadProgress = async () => {
+  try {
+    const res = await fetch("/api/progress-stats");
+    const data = await res.json();
+    if (data.success && data.daily) {
+      state.progress.reviewed = data.daily.questions_reviewed_count || 0;
+      state.progress.target = data.daily.target_questions_count || 50;
+    }
+  } catch (e) {
+    console.error("Error loading progress", e);
+  }
+};
+var updateProgressBar = () => {
+};
+var initApp = () => {
+  render("login");
+};
+window.addEventListener("DOMContentLoaded", initApp);
