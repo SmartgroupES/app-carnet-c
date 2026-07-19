@@ -7,11 +7,23 @@ var state = {
   galleryFrom: ""
 };
 var isDesktop = () => window.innerWidth >= 768;
+var saveState = (viewName) => {
+  localStorage.setItem("carnet_app_state", JSON.stringify({
+    user: state.user,
+    userPassword: state.userPassword,
+    currentFolder: state.currentFolder,
+    viewName
+  }));
+};
+var clearState = () => {
+  localStorage.removeItem("carnet_app_state");
+};
 var buildDesktopSidebar = () => {
   const sidebar = document.getElementById("desktop-sidebar");
   if (!sidebar || !isDesktop())
     return;
-  const folders = FOLDERS;
+  const course = state.activeCourse;
+  const folders = course === "cap-comun" ? CAP_COMUN_FOLDERS : course === "cap-especifica" ? CAP_ESPECIFICA_FOLDERS : FOLDERS;
   const email = state.user?.email || "";
   sidebar.innerHTML = `
         <div style="display:flex;flex-direction:column;height:100vh;">
@@ -20,8 +32,8 @@ var buildDesktopSidebar = () => {
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
                     <span style="font-size:28px;">\u{1F69B}</span>
                     <div>
-                        <div style="font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px;">Carnet C</div>
-                        <div style="font-size:11px;color:rgba(148,163,184,0.8);">Flashcards Pro</div>
+                        <div style="font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px;">${course === "cap-comun" ? "CAP - Parte Com\xFAn" : course === "cap-especifica" ? "CAP - Parte Espec\xEDfica" : "Carnet C"}</div>
+                        <div style="font-size:11px;color:rgba(148,163,184,0.8);">${course === "cap-comun" || course === "cap-especifica" ? "Certificado de Aptitud Profesional" : "Flashcards Pro"}</div>
                     </div>
                 </div>
                 ${email ? `<div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><div style="width:7px;height:7px;background:#22c55e;border-radius:50%;flex-shrink:0;"></div><span style="font-size:11px;color:rgba(148,163,184,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${email}</span></div>` : ""}
@@ -30,12 +42,19 @@ var buildDesktopSidebar = () => {
             <!-- Lista de m\xF3dulos scrolleable -->
             <div id="sidebarFolderList" style="flex:1;overflow-y:auto;padding:12px 10px;">
                 <div style="font-size:10px;color:rgba(148,163,184,0.5);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;padding:0 4px;">M\xF3dulos</div>
+                ${course !== "cap-comun" && course !== "cap-especifica" ? `
                 <button
                     data-sidebar-folder="Simulacro de Examen"
                     class="animate-pulse"
                     style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:#facc15;color:#000;font-size:12px;font-weight:800;">
                     <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro de Examen</span>
                 </button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:0 4px;">
+                    <button data-sidebar-folder="Simulacro 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
+                    <button data-sidebar-folder="Simulacro 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
+                    <button data-sidebar-folder="Simulacro 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
+                    <button data-sidebar-folder="Simulacro 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
+                </div>` : ""}
                 ${folders.map((f) => `
                     <button
                         data-sidebar-folder="${f}"
@@ -48,18 +67,24 @@ var buildDesktopSidebar = () => {
 
             <!-- Preguntas Totales -->
             <div style="padding:16px 20px;border-top:1px solid rgba(255,255,255,0.06);">
+                ${course !== "cap-comun" && course !== "cap-especifica" ? `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <span style="font-size:11px;color:rgba(148,163,184,0.7);font-weight:600;">Preguntas Totales</span>
                     <span id="sidebarProgressText" style="font-size:11px;color:#fff;font-weight:700;">0</span>
-                </div>
+                </div>` : ""}
                 <button id="sidebarBtnHome" style="margin-top:14px;width:100%;padding:9px;border-radius:8px;border:1px solid rgba(59,130,246,0.3);background:rgba(59,130,246,0.1);color:rgba(147,197,253,0.9);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;">\u2190 Men\xFA principal</button>
                 <button id="sidebarBtnLogout" style="margin-top:6px;width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:rgba(148,163,184,0.5);font-size:11px;cursor:pointer;transition:all 0.2s;">Cerrar sesi\xF3n</button>
-                <div style="text-align:center;font-size:10px;color:rgba(148,163,184,0.4);margin-top:12px;">v1.0.0</div>
+                <div style="text-align:center;font-size:10px;color:rgba(148,163,184,0.4);margin-top:12px;">v1.1.0</div>
             </div>
         </div>
     `;
   sidebar.querySelector("#sidebarBtnHome")?.addEventListener("click", () => {
-    render("home");
+    const course2 = state.activeCourse;
+    if (course2 === "cap-comun" || course2 === "cap-especifica") {
+      render("cap");
+    } else {
+      render("home");
+    }
   });
   sidebar.querySelector("#sidebarBtnLogout")?.addEventListener("click", async () => {
     await logActivity(state.user?.email || "", "logout", "carnet-c");
@@ -74,6 +99,8 @@ var buildDesktopSidebar = () => {
       if (folderBtn.dataset.sidebarFolder === "Simulacro de Examen") {
         folderBtn.style.background = "#fef08a";
         folderBtn.style.color = "#000";
+      } else if (folderBtn.dataset.sidebarFolder?.startsWith("Simulacro ")) {
+        folderBtn.style.background = "rgba(34,197,94,0.2)";
       } else {
         folderBtn.style.background = "rgba(59,130,246,0.12)";
         folderBtn.style.color = "#fff";
@@ -84,6 +111,9 @@ var buildDesktopSidebar = () => {
       if (folderBtn.dataset.sidebarFolder === "Simulacro de Examen") {
         folderBtn.style.background = isActive ? "#eab308" : "#facc15";
         folderBtn.style.color = "#000";
+      } else if (folderBtn.dataset.sidebarFolder?.startsWith("Simulacro ")) {
+        folderBtn.style.background = isActive ? "#22c55e" : "rgba(34,197,94,0.1)";
+        folderBtn.style.color = isActive ? "#000" : "#4ade80";
       } else {
         folderBtn.style.background = isActive ? "rgba(59,130,246,0.18)" : "transparent";
         folderBtn.style.color = isActive ? "#fff" : "rgba(203,213,225,0.8)";
@@ -107,6 +137,10 @@ var highlightSidebarFolder = (folder) => {
       el.style.background = isActive ? "#eab308" : "#facc15";
       el.style.color = "#000";
       el.style.fontWeight = "800";
+    } else if (el.dataset.sidebarFolder?.startsWith("Simulacro ")) {
+      el.style.background = isActive ? "#22c55e" : "rgba(34,197,94,0.1)";
+      el.style.color = isActive ? "#000" : "#4ade80";
+      el.style.borderColor = isActive ? "#22c55e" : "rgba(34,197,94,0.3)";
     } else {
       el.style.background = isActive ? "rgba(59,130,246,0.18)" : "transparent";
       el.style.color = isActive ? "#fff" : "rgba(203,213,225,0.8)";
@@ -120,7 +154,9 @@ var clearDesktopSidebar = () => {
     sidebar.innerHTML = "";
 };
 var updateSidebarCounts = (counts) => {
-  FOLDERS.forEach((f) => {
+  const course = state.activeCourse;
+  const folders = course === "cap-comun" ? CAP_COMUN_FOLDERS : course === "cap-especifica" ? CAP_ESPECIFICA_FOLDERS : FOLDERS;
+  folders.forEach((f) => {
     const key = f.replace(/[^a-zA-Z0-9]/g, "_");
     const countEl = document.querySelector(`.sidebar-count-${key}`);
     const btn = document.querySelector(`[data-sidebar-folder="${f}"]`);
@@ -191,6 +227,41 @@ var FOLDERS = [
   "Test 1040. Seguridad Vial",
   "Test 1041. Conducci\xF3n eficiente"
 ];
+var CAP_COMUN_FOLDERS = [
+  "Objetivo 1.1",
+  "Corrector Objetivo 1.1",
+  "Objetivo 1.2",
+  "Corrector Objetivo 1.2",
+  "Objetivo 1.3",
+  "Corrector Objetivo 1.3",
+  "Objetivo 1.3 BIS",
+  "Corrector Objetivo 1.3 BIS",
+  "Examen Bloque 1",
+  "Corrector Examen Bloque 1",
+  "Examen Bloque 2",
+  "Corrector Examen Bloque 2",
+  "Objetivo 3.1",
+  "Corrector Objetivo 3.1",
+  "Objetivo 3.2 y 3.2",
+  "Corrector Objetivo 3.2. y 3.2",
+  "Objetivo 3.4",
+  "Corrector Objetivo 3.4",
+  "Objetivo 3.5",
+  "Corrector Objetivo 3.5",
+  "Objetivo 3.6",
+  "Corrector Objetivo 3.6",
+  "Examen Bloque 3",
+  "Corrector Examen Bloque 3"
+];
+var CAP_ESPECIFICA_FOLDERS = [
+  "Objetivo 1.4",
+  "Corrector Objetivo 1.4",
+  "Objetivo 2.2",
+  "Corrector Objetivo 2.2",
+  "Objetivo 3.7",
+  "Corrector Objetivo 3.7"
+];
+var ALL_FOLDERS = [...FOLDERS, ...CAP_COMUN_FOLDERS, ...CAP_ESPECIFICA_FOLDERS];
 var views = {
   login: `
         <div class="flex flex-col items-center justify-center h-full p-6">
@@ -295,7 +366,7 @@ var views = {
                     </button>
 
                 </div>
-                <div class="mt-8 text-center text-xs text-gray-600">v1.0.0</div>
+                <div class="mt-8 text-center text-xs text-gray-600">v1.1.0</div>
             </div>
         </div>
     `,
@@ -306,10 +377,31 @@ var views = {
                 <h2 class="text-lg font-bold">CAP</h2>
                 <div class="w-16"></div>
             </div>
-            <div class="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                <div class="text-6xl mb-6">\u{1F6A7}</div>
-                <h3 class="text-2xl font-bold text-white mb-3">M\xF3dulo CAP</h3>
-                <p class="text-gray-400 max-w-xs">Este m\xF3dulo est\xE1 en desarrollo. Pr\xF3ximamente encontrar\xE1s aqu\xED todo el contenido para preparar el Certificado de Aptitud Profesional.</p>
+            <div class="flex-1 overflow-y-auto p-4">
+                <p class="text-gray-400 text-sm mb-6 px-2 text-center">Selecciona la secci\xF3n del Certificado de Aptitud Profesional.</p>
+                <div class="space-y-4 max-w-md mx-auto">
+                    <button id="btnCapComun" class="group w-full text-left bg-gradient-to-br from-blue-800 to-indigo-900 border border-blue-700 hover:from-blue-700 hover:to-indigo-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">\u{1F4DA}</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white mb-1">Parte Com\xFAn</h2>
+                                <p class="text-blue-200 text-sm">Contenido com\xFAn para todos los permisos.</p>
+                            </div>
+                            <div class="text-blue-300 text-xl mt-1">\u2192</div>
+                        </div>
+                    </button>
+
+                    <button id="btnCapEspecifica" class="group w-full text-left bg-gradient-to-br from-amber-700 to-orange-900 border border-amber-600 hover:from-amber-600 hover:to-orange-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">\u{1F69A}</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white mb-1">Parte Espec\xEDfica</h2>
+                                <p class="text-amber-200 text-sm">Contenido espec\xEDfico (Mercanc\xEDas y Viajeros).</p>
+                            </div>
+                            <div class="text-amber-300 text-xl mt-1">\u2192</div>
+                        </div>
+                    </button>
+                </div>
             </div>
         </div>
     `,
@@ -410,7 +502,7 @@ var views = {
                     <div class="absolute top-4 right-4 flex items-center gap-3">
                         <button id="btnBackToHome" class="text-gray-400 hover:text-white transition-colors text-sm">\u2190 Men\xFA</button>
                     </div>
-                    <h2 class="text-2xl font-bold mb-1">\xA1A por el Apto!</h2>
+                    <h2 id="dashboardMobileTitle" class="text-2xl font-bold mb-1">\xA1A por el Apto!</h2>
                     <p id="userGreeting" class="text-gray-400 text-xs mb-4"></p>
                     <div class="w-full mb-4">
                         <p class="text-gray-500 text-xs mb-2">Selecciona un m\xF3dulo:</p>
@@ -419,18 +511,18 @@ var views = {
                     <input type="file" id="photoUpload" accept="image/*" multiple class="hidden">
                 </div>
                 <div class="w-full bg-gray-900 border-t border-gray-800 p-4">
-                    <div class="flex justify-between text-sm mb-2">
+                    <div id="mobilePreguntasTotales" class="flex justify-between text-sm mb-2">
                         <span class="text-gray-400">Preguntas Totales</span>
                         <span id="progressText" class="font-bold text-white">0</span>
                     </div>
-                    <div class="text-center text-xs text-gray-600 mt-2">v1.0.0</div>
+                    <div class="text-center text-xs text-gray-600 mt-2">v1.1.0</div>
                 </div>
             </div>
 
             <!-- Vista desktop: panel de bienvenida con instrucciones -->
             <div class="hidden md:flex flex-col h-full items-center justify-center p-12 text-center">
                 <div style="font-size:72px;margin-bottom:24px;">\u{1F4CB}</div>
-                <h2 style="font-size:28px;font-weight:800;color:#fff;margin-bottom:12px;">\xA1A por el Apto!</h2>
+                <h2 id="dashboardDesktopTitle" style="font-size:28px;font-weight:800;color:#fff;margin-bottom:12px;">\xA1A por el Apto!</h2>
                 <p style="color:rgba(148,163,184,0.7);font-size:15px;max-width:360px;line-height:1.6;">Elige cualquier test del panel izquierdo para empezar a practicar.</p>
                 <!-- Elementos ocultos para compatibilidad JS -->
                 <p id="userGreeting" class="hidden"></p>
@@ -486,8 +578,10 @@ var views = {
             <div id="reviewContent" class="hidden flex-1 flex flex-col overflow-hidden">
                 <!-- Imagen de la flashcard -->
                 <div id="imageContainer" class="flex-1 flex items-center justify-center p-4 md:p-8 overflow-hidden">
-                    <img id="flashcardImage" src="" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl" style="max-height:calc(100vh - 160px);">
+                    <img id="flashcardImage" src="" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl" style="max-height:calc(100vh - 180px);">
                 </div>
+                <!-- Nombre del m\xF3dulo -->
+                <div id="questionModuleName" class="text-center text-xs md:text-sm font-bold text-blue-400 pb-3 px-4 shrink-0 truncate"></div>
             </div>
 
             <!-- Estado vac\xEDo -->
@@ -501,13 +595,33 @@ var views = {
             <!-- Barra de navegaci\xF3n inferior -->
             <div id="navigationBar" class="hidden w-full bg-gray-900 border-t border-gray-800 p-3 flex items-center justify-between gap-3 shrink-0">
                 <button id="btnPrevImage" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-xl transition-colors flex-1">&larr; Anterior</button>
-                <div id="navCounter" class="text-xs text-gray-500 font-mono text-center min-w-16">1 / 1</div>
+                <div class="flex flex-col items-center justify-center min-w-[80px] w-full max-w-[120px]">
+                    <div id="navCounter" class="text-xs text-gray-400 font-mono text-center mb-1">1 / 1</div>
+                    <div class="w-full bg-gray-800 rounded-full h-1.5 mb-1 overflow-hidden">
+                        <div id="navProgressBar" class="bg-green-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div id="navPercent" class="text-[10px] text-green-400 font-bold">0%</div>
+                </div>
                 <button id="btnNextImage" class="bg-primary hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition-colors flex-1">Siguiente &rarr;</button>
+            </div>
+
+            <!-- Modal de Test Completado -->
+            <div id="testCompletedModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+                <div class="bg-gray-900 border border-gray-700 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl transform transition-all scale-95 opacity-0 duration-300" id="testCompletedContent">
+                    <div class="text-5xl mb-4">\u{1F3C6}</div>
+                    <h2 class="text-2xl font-bold text-white mb-2">\xA1Test completado!</h2>
+                    <p class="text-gray-400 mb-6">Has finalizado todas las preguntas de esta secci\xF3n.</p>
+                    <button id="btnTestCompletedClose" class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-xl transition-colors">Cerrar y volver</button>
+                </div>
             </div>
         </div>
     `
 };
 var render = (viewName) => {
+  if (viewName === "login")
+    clearState();
+  else if (state.user)
+    saveState(viewName);
   const appDiv = document.getElementById("app");
   if (appDiv)
     appDiv.innerHTML = views[viewName];
@@ -713,6 +827,7 @@ var attachEvents = (viewName) => {
       render("login");
     });
     document.getElementById("btnGoCarnetC")?.addEventListener("click", async () => {
+      state.activeCourse = "carnet-c";
       await logActivity("carnet-c", "enter");
       await loadProgress();
       render("dashboard");
@@ -727,6 +842,16 @@ var attachEvents = (viewName) => {
   }
   if (viewName === "cap") {
     document.getElementById("btnBackFromCAP")?.addEventListener("click", () => render("home"));
+    document.getElementById("btnCapComun")?.addEventListener("click", async () => {
+      state.activeCourse = "cap-comun";
+      await loadProgress();
+      render("dashboard");
+    });
+    document.getElementById("btnCapEspecifica")?.addEventListener("click", async () => {
+      state.activeCourse = "cap-especifica";
+      await loadProgress();
+      render("dashboard");
+    });
   }
   if (viewName === "admin") {
     document.getElementById("btnBackFromAdmin")?.addEventListener("click", () => render("home"));
@@ -1068,7 +1193,7 @@ Esta acci\xF3n NO se puede deshacer.`))
                                         <p class="text-[10px] text-gray-500 truncate mb-1" title="${o.key}">${o.key.split("-").pop() || o.key}</p>
                                         <select class="orphan-select w-full bg-gray-900 border border-gray-600 text-white text-xs rounded p-1.5 focus:border-amber-500 outline-none">
                                             <option value="">Ignorar (no recuperar)</option>
-                                            ${FOLDERS.map((f) => `<option value="${f}">${f}</option>`).join("")}
+                                            ${ALL_FOLDERS.map((f) => `<option value="${f}">${f}</option>`).join("")}
                                         </select>
                                     </div>
                                 </div>`;
@@ -1140,6 +1265,22 @@ Esta acci\xF3n NO se puede deshacer.`))
     const greeting = document.getElementById("userGreeting");
     if (greeting && state.user?.email)
       greeting.textContent = `Sesi\xF3n: ${state.user.email}`;
+    const course = state.activeCourse;
+    const titleText = course === "cap-comun" ? "CAP - Parte Com\xFAn" : course === "cap-especifica" ? "CAP - Parte Espec\xEDfica" : "\xA1A por el Apto!";
+    const mobileTitle = document.getElementById("dashboardMobileTitle");
+    if (mobileTitle)
+      mobileTitle.textContent = titleText;
+    const desktopTitle = document.getElementById("dashboardDesktopTitle");
+    if (desktopTitle)
+      desktopTitle.textContent = titleText;
+    const mobilePreguntasTotales = document.getElementById("mobilePreguntasTotales");
+    if (mobilePreguntasTotales) {
+      if (course === "cap-comun" || course === "cap-especifica") {
+        mobilePreguntasTotales.style.display = "none";
+      } else {
+        mobilePreguntasTotales.style.display = "flex";
+      }
+    }
     const toggleLoading = (show) => {
       const overlay = document.getElementById("loadingOverlay");
       if (overlay)
@@ -1164,22 +1305,46 @@ Esta acci\xF3n NO se puede deshacer.`))
       if (!grid)
         return;
       grid.innerHTML = "";
-      const simulacroBtn = document.createElement("button");
-      simulacroBtn.dataset.folder = "Simulacro de Examen";
-      simulacroBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-3 overflow-hidden bg-yellow-400 text-black animate-pulse hover:bg-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500";
-      simulacroBtn.innerHTML = '<span class="text-sm font-extrabold leading-tight truncate flex-1 pr-1">\u{1F393} Simulacro de Examen (Aleatorio)</span>';
-      simulacroBtn.addEventListener("click", () => {
-        state.currentFolder = "Simulacro de Examen";
-        const modal = document.getElementById("folderModal");
-        const modalTitle = document.getElementById("modalFolderName");
-        if (modal && modalTitle) {
-          modalTitle.textContent = "Simulacro de Examen";
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
-        }
-      });
-      grid.appendChild(simulacroBtn);
-      FOLDERS.forEach((f) => {
+      const course2 = state.activeCourse;
+      if (course2 !== "cap-comun" && course2 !== "cap-especifica") {
+        const simulacroBtn = document.createElement("button");
+        simulacroBtn.dataset.folder = "Simulacro de Examen";
+        simulacroBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-2 overflow-hidden bg-yellow-400 text-black animate-pulse hover:bg-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500";
+        simulacroBtn.innerHTML = '<span class="text-sm font-extrabold leading-tight truncate flex-1 pr-1">\u{1F393} Simulacro de Examen (Aleatorio)</span>';
+        simulacroBtn.addEventListener("click", () => {
+          state.currentFolder = "Simulacro de Examen";
+          const modal = document.getElementById("folderModal");
+          const modalTitle = document.getElementById("modalFolderName");
+          if (modal && modalTitle) {
+            modalTitle.textContent = "Simulacro de Examen";
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+          }
+        });
+        grid.appendChild(simulacroBtn);
+        const simGrid = document.createElement("div");
+        simGrid.className = "grid grid-cols-2 gap-2 mb-4";
+        [25, 50, 75, 100].forEach((num) => {
+          const btn = document.createElement("button");
+          btn.dataset.folder = `Simulacro ${num}`;
+          btn.className = "relative flex items-center justify-center rounded-lg px-2 py-2 text-center transition-all w-full bg-green-500/10 border border-green-500/30 text-green-400 hover:bg-green-500/20 text-xs font-semibold";
+          btn.innerHTML = `${num} Preg.`;
+          btn.addEventListener("click", () => {
+            state.currentFolder = `Simulacro ${num}`;
+            const modal = document.getElementById("folderModal");
+            const modalTitle = document.getElementById("modalFolderName");
+            if (modal && modalTitle) {
+              modalTitle.textContent = `${num} Preguntas`;
+              modal.classList.remove("hidden");
+              modal.classList.add("flex");
+            }
+          });
+          simGrid.appendChild(btn);
+        });
+        grid.appendChild(simGrid);
+      }
+      const activeFolders = course2 === "cap-comun" ? CAP_COMUN_FOLDERS : course2 === "cap-especifica" ? CAP_ESPECIFICA_FOLDERS : FOLDERS;
+      activeFolders.forEach((f) => {
         const count = counts[f] || 0;
         const isEmpty = count === 0;
         const btn = document.createElement("button");
@@ -1272,7 +1437,14 @@ Esta acci\xF3n NO se puede deshacer.`))
       state.userPassword = "";
       render("login");
     });
-    document.getElementById("btnBackToHome")?.addEventListener("click", () => render("home"));
+    document.getElementById("btnBackToHome")?.addEventListener("click", () => {
+      const course2 = state.activeCourse;
+      if (course2 === "cap-comun" || course2 === "cap-especifica") {
+        render("cap");
+      } else {
+        render("home");
+      }
+    });
     updateProgressBar();
   }
   if (viewName === "gallery") {
@@ -1408,15 +1580,58 @@ Esta acci\xF3n NO se puede deshacer.`))
       const txt = `${index + 1} / ${total}`;
       const headerCounter = document.getElementById("reviewCounter");
       const navCounter = document.getElementById("navCounter");
+      const navProgressBar = document.getElementById("navProgressBar");
+      const navPercent = document.getElementById("navPercent");
       if (headerCounter)
         headerCounter.textContent = txt;
       if (navCounter)
         navCounter.textContent = txt;
+      if (navProgressBar && navPercent) {
+        const percent = total > 0 ? Math.round((index + 1) / total * 100) : 0;
+        navProgressBar.style.width = `${percent}%`;
+        navPercent.textContent = `${percent}%`;
+        if (percent === 100 && total > 0) {
+          showTestCompletedModal();
+        }
+      }
     };
+    let testCompletedTimer;
+    const closeTestCompletedModal = () => {
+      if (testCompletedTimer)
+        clearTimeout(testCompletedTimer);
+      const modal = document.getElementById("testCompletedModal");
+      const content = document.getElementById("testCompletedContent");
+      if (content) {
+        content.classList.remove("scale-100", "opacity-100");
+        content.classList.add("scale-95", "opacity-0");
+      }
+      setTimeout(() => {
+        if (modal)
+          modal.classList.add("hidden");
+        goBack();
+      }, 300);
+    };
+    const showTestCompletedModal = () => {
+      const modal = document.getElementById("testCompletedModal");
+      const content = document.getElementById("testCompletedContent");
+      if (modal && content) {
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+          content.classList.remove("scale-95", "opacity-0");
+          content.classList.add("scale-100", "opacity-100");
+        }, 10);
+        testCompletedTimer = setTimeout(closeTestCompletedModal, 5e3);
+      }
+    };
+    document.getElementById("btnTestCompletedClose")?.addEventListener("click", closeTestCompletedModal);
     const showQuestion = (index) => {
       if (index < 0 || index >= allQuestions.length)
         return;
       img.src = allQuestions[index].image_url;
+      const moduleNameEl = document.getElementById("questionModuleName");
+      if (moduleNameEl) {
+        moduleNameEl.textContent = allQuestions[index].folder || "";
+      }
       updateCounter(index, allQuestions.length);
     };
     document.getElementById("btnPrevImage")?.addEventListener("click", () => {
@@ -1461,6 +1676,9 @@ Esta acci\xF3n NO se puede deshacer.`))
           if (data.questions.length > 0) {
             if (state.currentFolder === "Simulacro de Examen") {
               allQuestions = [...data.questions].sort(() => Math.random() - 0.5);
+            } else if (state.currentFolder?.startsWith("Simulacro ")) {
+              const count = parseInt(state.currentFolder.split(" ")[1]);
+              allQuestions = [...data.questions].sort(() => Math.random() - 0.5).slice(0, count);
             } else {
               allQuestions = data.questions.filter((q) => q.folder === state.currentFolder);
             }
@@ -1512,6 +1730,23 @@ var loadProgress = async () => {
 var updateProgressBar = () => {
 };
 var initApp = () => {
+  const saved = localStorage.getItem("carnet_app_state");
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      if (data.user) {
+        state.user = data.user;
+        state.userPassword = data.userPassword || "";
+        state.currentFolder = data.currentFolder || "";
+        const viewName = data.viewName || "home";
+        if (views[viewName]) {
+          render(viewName);
+          return;
+        }
+      }
+    } catch (e) {
+    }
+  }
   render("login");
 };
 window.addEventListener("DOMContentLoaded", initApp);

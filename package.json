@@ -1,6 +1,6 @@
 {
   "name": "carnet-c-pwa",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Progressive Web App for Carnet C",
   "main": "src/index.ts",
   "scripts": {
@@ -10,8 +10,7 @@
     "build:frontend": "mkdir -p public/js public/icons && cp frontend/index.html public/ && cp frontend/manifest.json public/ && cp frontend/sw.js public/ && tailwindcss -i ./frontend/tailwind.css -o ./public/styles.css && esbuild frontend/app.ts --bundle --outdir=public/js --format=esm",
     "build": "npm run build:worker && npm run build:frontend"
   },
-  "dependencies": {
-  },
+  "dependencies": {},
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20240320.1",
     "esbuild": "^0.20.2",
