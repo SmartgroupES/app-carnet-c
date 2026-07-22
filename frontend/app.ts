@@ -140,8 +140,16 @@ const buildDesktopSidebar = () => {
             const folder = folderBtn.dataset.sidebarFolder!;
             state.currentFolder = folder;
             highlightSidebarFolder(folder);
-            // Si hay modal abierto en desktop, lanzar review directamente
-            render('review');
+            
+            const modal = document.getElementById('folderModal');
+            const modalTitle = document.getElementById('modalFolderName');
+            if (modal && modalTitle) {
+                modalTitle.textContent = folder;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                render('review');
+            }
         });
     });
 
@@ -311,7 +319,7 @@ const views = {
             </div>
             <div class="flex-1 overflow-y-auto p-6">
                 <p class="text-gray-400 text-sm mb-6 text-center">Selecciona un módulo de formación</p>
-                <div class="flex flex-col gap-4 max-w-sm mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
 
                     <button id="btnGoCarnetC" class="group w-full text-left bg-gradient-to-br from-blue-700 to-blue-900 border border-blue-600 hover:from-blue-600 hover:to-blue-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
                         <div class="flex items-start gap-4">
@@ -324,6 +332,17 @@ const views = {
                         </div>
                     </button>
 
+                    <button id="btnGoExamenesC" class="group w-full text-left bg-gradient-to-br from-indigo-700 to-indigo-900 border border-indigo-600 hover:from-indigo-600 hover:to-indigo-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">🎥</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white mb-1">Exámenes Carnet C</h2>
+                                <p class="text-indigo-200 text-sm">Gala de maniobras del Carnet C y videos prácticos.</p>
+                            </div>
+                            <div class="text-indigo-300 text-xl mt-1">→</div>
+                        </div>
+                    </button>
+
                     <button id="btnGoCAP" class="group w-full text-left bg-gradient-to-br from-emerald-800 to-teal-900 border border-emerald-700 hover:from-emerald-700 hover:to-teal-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
                         <div class="flex items-start gap-4">
                             <div class="text-4xl">📋</div>
@@ -332,6 +351,28 @@ const views = {
                                 <p class="text-emerald-200 text-sm">Certificado de Aptitud Profesional. Módulo en desarrollo.</p>
                             </div>
                             <div class="text-emerald-300 text-xl mt-1">→</div>
+                        </div>
+                    </button>
+
+                    <button id="btnGoExamenesCAP" class="group w-full text-left bg-gradient-to-br from-teal-700 to-emerald-900 border border-teal-600 hover:from-teal-600 hover:to-emerald-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">📝</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white mb-1">Exámenes CAP</h2>
+                                <p class="text-teal-200 text-sm">Pruebas y simulacros específicos del CAP.</p>
+                            </div>
+                            <div class="text-teal-300 text-xl mt-1">→</div>
+                        </div>
+                    </button>
+
+                    <button id="btnGoTacografo" class="group w-full text-left bg-gradient-to-br from-purple-800 to-fuchsia-900 border border-purple-700 hover:from-purple-700 hover:to-fuchsia-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">⏱️</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white mb-1">Tacógrafo</h2>
+                                <p class="text-purple-200 text-sm">Uso y normativa del tacógrafo. Módulo en desarrollo.</p>
+                            </div>
+                            <div class="text-purple-300 text-xl mt-1">→</div>
                         </div>
                     </button>
 
@@ -348,6 +389,25 @@ const views = {
 
                 </div>
                 <div class="mt-8 text-center text-xs text-gray-600">v1.2.0</div>
+            </div>
+        </div>
+    `,
+
+    examenesCarnetC: `
+        <div class="flex flex-col h-full bg-black">
+            <div class="w-full bg-gray-900 p-4 flex items-center justify-between border-b border-gray-800">
+                <button id="btnBackFromExamenes" class="text-primary font-bold flex items-center gap-2">← Menú</button>
+                <h2 class="text-lg font-bold text-white">Exámenes Carnet C</h2>
+                <div class="w-16"></div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 flex flex-col items-center justify-center">
+                <div class="w-full max-w-4xl">
+                    <h3 class="text-xl font-bold text-white mb-4 text-center">Gala Maniobras Carnet C</h3>
+                    <video controls controlslist="nodownload" class="w-full rounded-xl shadow-2xl border border-gray-700 bg-black">
+                        <source src="/assets/gala-maniobras.mp4" type="video/mp4">
+                        Tu navegador no soporta reproducción de videos.
+                    </video>
+                </div>
             </div>
         </div>
     `,
@@ -809,14 +869,34 @@ const attachEvents = (viewName: string) => {
             render('dashboard');
         });
 
+        document.getElementById('btnGoExamenesC')?.addEventListener('click', async () => {
+            await logActivity('examenes-c', 'enter');
+            render('examenesCarnetC');
+        });
+
         document.getElementById('btnGoCAP')?.addEventListener('click', async () => {
             await logActivity('cap', 'enter');
             render('cap');
         });
 
+        document.getElementById('btnGoExamenesCAP')?.addEventListener('click', async () => {
+            await logActivity('examenes-cap', 'enter');
+            alert('Módulo de Exámenes CAP en desarrollo.');
+        });
+
+        document.getElementById('btnGoTacografo')?.addEventListener('click', async () => {
+            await logActivity('tacografo', 'enter');
+            alert('Módulo de Tacógrafo en desarrollo.');
+        });
+
         document.getElementById('btnGoAdmin')?.addEventListener('click', async () => {
             render('admin');
         });
+    }
+
+    // ── EXAMENES CARNET C ─────────────────────────────────────────────────────
+    if (viewName === 'examenesCarnetC') {
+        document.getElementById('btnBackFromExamenes')?.addEventListener('click', () => render('home'));
     }
 
     // ── CAP ───────────────────────────────────────────────────────────────────
@@ -1521,38 +1601,59 @@ const attachEvents = (viewName: string) => {
                         if (!grouped[q.folder]) grouped[q.folder] = [];
                         grouped[q.folder].push(q);
                     });
-                    const orderedFolders = FOLDERS.filter(f => grouped[f]?.length > 0);
-                    Object.keys(grouped).forEach(f => { if (!orderedFolders.includes(f)) orderedFolders.push(f); });
-                    orderedFolders.forEach(folder => {
-                        const items = grouped[folder];
-                        const header = document.createElement('div');
-                        header.className = 'col-span-2 mt-4 mb-1 px-1';
-                        header.innerHTML = `
-                            <div class="flex items-center gap-2">
-                                <span class="text-white font-bold text-sm">${folder}</span>
-                                <span class="bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">(${items.length})</span>
-                            </div>
-                            <div class="h-px bg-gray-700 mt-1"></div>
+                    
+                    const renderGroup = (title: string, folderList: string[]) => {
+                        const activeFolders = folderList.filter(f => grouped[f] && grouped[f].length > 0);
+                        if (activeFolders.length === 0) return;
+                        
+                        const groupHeader = document.createElement('div');
+                        groupHeader.className = 'col-span-2 mt-8 mb-4 px-1';
+                        groupHeader.innerHTML = `
+                            <h2 class="text-lg font-bold text-white tracking-wide uppercase">${title}</h2>
+                            <div class="h-1 bg-blue-500 w-16 rounded mt-1"></div>
                         `;
-                        container!.appendChild(header);
-                        const grid = document.createElement('div');
-                        grid.className = 'col-span-2 grid grid-cols-10 gap-1';
-                        items.forEach((q: any) => {
-                            const globalIndex = lightboxItems.length;
-                            lightboxItems.push({ url: q.image_url, folder });
-
-                            const div = document.createElement('div');
-                            div.className = 'relative bg-gray-800 rounded overflow-hidden h-16 cursor-pointer group';
-                            div.innerHTML = `
-                                <img src="${q.image_url}" class="w-full h-full object-cover group-hover:opacity-80 transition-opacity">
-                                <button class="absolute top-0 right-0 bg-red-600 text-white rounded-bl w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity" onclick="deleteImage('${q.id}')">✕</button>
+                        container!.appendChild(groupHeader);
+                        
+                        activeFolders.forEach(folder => {
+                            const items = grouped[folder];
+                            const header = document.createElement('div');
+                            header.className = 'col-span-2 mt-4 mb-1 px-1';
+                            header.innerHTML = `
+                                <div class="flex items-center gap-2">
+                                    <span class="text-white font-bold text-sm">${folder}</span>
+                                    <span class="bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">(${items.length})</span>
+                                </div>
+                                <div class="h-px bg-gray-700 mt-1"></div>
                             `;
-                            // Abrir lightbox al hacer clic en la imagen (no en el botón borrar)
-                            div.querySelector('img')?.addEventListener('click', () => openLightbox(globalIndex));
-                            grid.appendChild(div);
+                            container!.appendChild(header);
+                            const grid = document.createElement('div');
+                            grid.className = 'col-span-2 grid grid-cols-10 gap-1';
+                            items.forEach((q: any) => {
+                                const globalIndex = lightboxItems.length;
+                                lightboxItems.push({ url: q.image_url, folder });
+
+                                const div = document.createElement('div');
+                                div.className = 'relative bg-gray-800 rounded overflow-hidden h-16 cursor-pointer group';
+                                div.innerHTML = `
+                                    <img src="${q.image_url}" class="w-full h-full object-cover group-hover:opacity-80 transition-opacity">
+                                    <button class="absolute top-0 right-0 bg-red-600 text-white rounded-bl w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity" onclick="deleteImage('${q.id}')">✕</button>
+                                `;
+                                div.querySelector('img')?.addEventListener('click', () => openLightbox(globalIndex));
+                                grid.appendChild(div);
+                            });
+                            container!.appendChild(grid);
                         });
-                        container!.appendChild(grid);
-                    });
+                    };
+
+                    renderGroup('Carnet C', FOLDERS);
+                    renderGroup('CAP - Parte Común', CAP_COMUN_FOLDERS);
+                    renderGroup('CAP - Parte Específica', CAP_ESPECIFICA_FOLDERS);
+
+                    const allKnown = [...FOLDERS, ...CAP_COMUN_FOLDERS, ...CAP_ESPECIFICA_FOLDERS];
+                    const others = Object.keys(grouped).filter(f => !allKnown.includes(f));
+                    if (others.length > 0) {
+                        renderGroup('Otros / Sin clasificar', others);
+                    }
                 } else {
                     emptyMsg?.classList.remove('hidden');
                 }

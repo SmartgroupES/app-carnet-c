@@ -38,6 +38,7 @@ export default {
     // COOP y COEP para FFmpeg.wasm SharedArrayBuffer
     headers.set('Cross-Origin-Opener-Policy', 'same-origin');
     headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
+    headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
 
     if (method === 'OPTIONS') {
       return new Response(null, { headers });
@@ -484,7 +485,7 @@ export default {
 
       // ── ASSETS desde R2 ───────────────────────────────────────────────────────
       if (url.pathname.startsWith('/assets/') && method === 'GET') {
-        const key = url.pathname.replace('/assets/', '');
+        const key = decodeURIComponent(url.pathname.replace('/assets/', ''));
         const object = await env.BUCKET.get(key);
 
         if (!object) return new Response('Not found', { status: 404 });

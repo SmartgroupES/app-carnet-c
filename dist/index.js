@@ -26,6 +26,7 @@ var src_default = {
     headers.set("Access-Control-Allow-Headers", "Content-Type");
     headers.set("Cross-Origin-Opener-Policy", "same-origin");
     headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+    headers.set("Cross-Origin-Resource-Policy", "cross-origin");
     if (method === "OPTIONS") {
       return new Response(null, { headers });
     }
@@ -370,7 +371,7 @@ var src_default = {
         return new Response(JSON.stringify({ success: true }), { headers, status: 200 });
       }
       if (url.pathname.startsWith("/assets/") && method === "GET") {
-        const key = url.pathname.replace("/assets/", "");
+        const key = decodeURIComponent(url.pathname.replace("/assets/", ""));
         const object = await env.BUCKET.get(key);
         if (!object)
           return new Response("Not found", { status: 404 });
