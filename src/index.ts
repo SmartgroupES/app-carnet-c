@@ -445,7 +445,56 @@ export default {
         if (!question_id) return new Response('ID required', { headers, status: 400 });
 
         await env.DB.prepare('DELETE FROM questions WHERE id = ?').bind(question_id).run();
+        return new Response(JSON.stringify({ success: true }), { headers, status: 200 });
+      }
 
+      // ── TACOGRAFO VIDEOS ──────────────────────────────────────────────────────
+      if (url.pathname === '/api/tacografo/videos' && method === 'GET') {
+        const listed = await env.BUCKET.list({ prefix: 'tacografo/' });
+        const videos = listed.objects.map(obj => ({
+          key: obj.key,
+          name: obj.key.replace('tacografo/', ''),
+          url: `/assets/${obj.key}`,
+          size: obj.size,
+          uploaded: obj.uploaded.toISOString()
+        }));
+        videos.sort((a, b) => a.name.localeCompare(b.name));
+        return new Response(JSON.stringify({ success: true, videos }), { headers, status: 200 });
+      }
+
+      if (url.pathname === '/api/tacografo/upload' && method === 'POST') {
+        const formData = await request.formData();
+        const file = formData.get('file') as File;
+        const email = formData.get('email') as string;
+
+        if (email !== ADMIN_EMAIL) {
+          return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { headers, status: 403 });
+        }
+
+        if (!file) {
+          return new Response(JSON.stringify({ success: false, error: 'No file provided' }), { headers, status: 400 });
+        }
+
+        const fileName = `tacografo/${Date.now()}-${file.name}`;
+        const arrayBuffer = await file.arrayBuffer();
+        await env.BUCKET.put(fileName, arrayBuffer, {
+          httpMetadata: { contentType: file.type }
+        });
+
+        return new Response(JSON.stringify({ success: true, url: `/assets/${fileName}` }), { headers, status: 201 });
+      }
+
+      if (url.pathname.startsWith('/api/tacografo/videos/') && method === 'DELETE') {
+        const email = url.searchParams.get('email');
+        if (email !== ADMIN_EMAIL) {
+          return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { headers, status: 403 });
+        }
+        
+        const key = decodeURIComponent(url.pathname.replace('/api/tacografo/videos/', ''));
+        if (!key.startsWith('tacografo/')) {
+           return new Response(JSON.stringify({ success: false, error: 'Invalid key' }), { headers, status: 400 });
+        }
+        await env.BUCKET.delete(key);
         return new Response(JSON.stringify({ success: true }), { headers, status: 200 });
       }
 

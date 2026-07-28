@@ -21,7 +21,8 @@ const saveState = (viewName: string) => {
         user: state.user,
         userPassword: state.userPassword,
         currentFolder: state.currentFolder,
-        viewName: viewName
+        viewName: viewName,
+        timestamp: Date.now()
     }));
 };
 
@@ -35,7 +36,7 @@ const buildDesktopSidebar = () => {
     if (!sidebar || !isDesktop()) return;
 
     const course = (state as any).activeCourse;
-    const folders = course === 'cap-comun' ? CAP_COMUN_FOLDERS : (course === 'cap-especifica' ? CAP_ESPECIFICA_FOLDERS : FOLDERS);
+    const folders = course === 'cap' ? CAP_FOLDERS : FOLDERS;
     const email = state.user?.email || '';
 
     sidebar.innerHTML = `
@@ -45,8 +46,8 @@ const buildDesktopSidebar = () => {
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
                     <span style="font-size:28px;">🚛</span>
                     <div>
-                        <div style="font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px;">${course === 'cap-comun' ? 'CAP - Parte Común' : (course === 'cap-especifica' ? 'CAP - Parte Específica' : 'Carnet C')}</div>
-                        <div style="font-size:11px;color:rgba(148,163,184,0.8);">${course === 'cap-comun' || course === 'cap-especifica' ? 'Certificado de Aptitud Profesional' : 'Flashcards Pro'}</div>
+                        <div style="font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px;">${course === 'cap' ? 'CAP' : 'Carnet C'}</div>
+                        <div style="font-size:11px;color:rgba(148,163,184,0.8);">${course === 'cap' ? 'Certificado de Aptitud Profesional' : 'Flashcards Pro'}</div>
                     </div>
                 </div>
                 ${email ? `<div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><div style="width:7px;height:7px;background:#22c55e;border-radius:50%;flex-shrink:0;"></div><span style="font-size:11px;color:rgba(148,163,184,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${email}</span></div>` : ''}
@@ -55,7 +56,7 @@ const buildDesktopSidebar = () => {
             <!-- Lista de módulos scrolleable -->
             <div id="sidebarFolderList" style="flex:1;overflow-y:auto;padding:12px 10px;">
                 <div style="font-size:10px;color:rgba(148,163,184,0.5);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;padding:0 4px;">Módulos</div>
-                ${course !== 'cap-comun' && course !== 'cap-especifica' ? `
+                ${course !== 'cap' ? `
                 <button
                     data-sidebar-folder="Simulacro de Examen"
                     class="animate-pulse"
@@ -69,6 +70,8 @@ const buildDesktopSidebar = () => {
                     <button data-sidebar-folder="Simulacro 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
                 </div>` : ''}
                 ${folders.map(f => `
+                    ${course === 'cap' && f === CAP_COMUN_FOLDERS[0] ? '<div style="font-size:10px;color:rgba(148,163,184,0.8);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:12px 0 6px;padding:0 4px;">Parte Común</div>' : ''}
+                    ${course === 'cap' && f === CAP_ESPECIFICA_FOLDERS[0] ? '<div style="font-size:10px;color:rgba(148,163,184,0.8);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:12px 0 6px;padding:0 4px;">Parte Específica</div>' : ''}
                     <button
                         data-sidebar-folder="${f}"
                         style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:transparent;color:rgba(203,213,225,0.8);font-size:12px;font-weight:500;">
@@ -80,7 +83,7 @@ const buildDesktopSidebar = () => {
 
             <!-- Preguntas Totales -->
             <div style="padding:16px 20px;border-top:1px solid rgba(255,255,255,0.06);">
-                ${course !== 'cap-comun' && course !== 'cap-especifica' ? `
+                ${course !== 'cap' ? `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <span style="font-size:11px;color:rgba(148,163,184,0.7);font-weight:600;">Preguntas Totales</span>
                     <span id="sidebarProgressText" style="font-size:11px;color:#fff;font-weight:700;">0</span>
@@ -94,12 +97,7 @@ const buildDesktopSidebar = () => {
 
     // Eventos del sidebar
     sidebar.querySelector('#sidebarBtnHome')?.addEventListener('click', () => {
-        const course = (state as any).activeCourse;
-        if (course === 'cap-comun' || course === 'cap-especifica') {
-            render('cap');
-        } else {
-            render('home');
-        }
+        render('home');
     });
 
     sidebar.querySelector('#sidebarBtnLogout')?.addEventListener('click', async () => {
@@ -184,7 +182,7 @@ const clearDesktopSidebar = () => {
 
 const updateSidebarCounts = (counts: Record<string, number>) => {
     const course = (state as any).activeCourse;
-    const folders = course === 'cap-comun' ? CAP_COMUN_FOLDERS : (course === 'cap-especifica' ? CAP_ESPECIFICA_FOLDERS : FOLDERS);
+    const folders = course === 'cap' ? CAP_FOLDERS : FOLDERS;
     folders.forEach(f => {
         const key = f.replace(/[^a-zA-Z0-9]/g, '_');
         const countEl = document.querySelector(`.sidebar-count-${key}`) as HTMLElement;
@@ -233,21 +231,23 @@ const FOLDERS = [
 ];
 
 const CAP_COMUN_FOLDERS = [
-    "Objetivo 1.1", "Corrector Objetivo 1.1", "Objetivo 1.2", "Corrector Objetivo 1.2",
-    "Objetivo 1.3", "Corrector Objetivo 1.3", "Objetivo 1.3 BIS", "Corrector Objetivo 1.3 BIS",
-    "Examen Bloque 1", "Corrector Examen Bloque 1", "Examen Bloque 2", "Corrector Examen Bloque 2",
-    "Objetivo 3.1", "Corrector Objetivo 3.1", "Objetivo 3.2 y 3.2", "Corrector Objetivo 3.2. y 3.2",
-    "Objetivo 3.4", "Corrector Objetivo 3.4", "Objetivo 3.5", "Corrector Objetivo 3.5",
-    "Objetivo 3.6", "Corrector Objetivo 3.6", "Examen Bloque 3", "Corrector Examen Bloque 3"
+    "Objetivo 1.1", "Objetivo 1.2",
+    "Objetivo 1.3", "Objetivo 1.3 BIS",
+    "Examen Bloque 1", "Examen Bloque 2",
+    "Objetivo 3.1", "Objetivo 3.2 y 3.3",
+    "Objetivo 3.4", "Objetivo 3.5",
+    "Objetivo 3.6", "Examen Bloque 3"
 ];
 
 const CAP_ESPECIFICA_FOLDERS = [
-    "Objetivo 1.4", "Corrector Objetivo 1.4",
-    "Objetivo 2.2", "Corrector Objetivo 2.2",
-    "Objetivo 3.7", "Corrector Objetivo 3.7"
+    "Objetivo 1.4",
+    "Objetivo 2.2",
+    "Objetivo 3.7"
 ];
 
-const ALL_FOLDERS = [...FOLDERS, ...CAP_COMUN_FOLDERS, ...CAP_ESPECIFICA_FOLDERS];
+const CAP_FOLDERS = [...CAP_COMUN_FOLDERS, ...CAP_ESPECIFICA_FOLDERS];
+
+const ALL_FOLDERS = [...FOLDERS, ...CAP_FOLDERS];
 
 // ─── Vistas ──────────────────────────────────────────────────────────────────
 const views = {
@@ -412,11 +412,11 @@ const views = {
         </div>
     `,
 
-    cap: `
+    examenesCAP: `
         <div class="flex flex-col h-full">
             <div class="w-full bg-gray-900 p-4 flex items-center justify-between border-b border-gray-800">
-                <button id="btnBackFromCAP" class="text-primary font-bold flex items-center gap-2">← Menú</button>
-                <h2 class="text-lg font-bold">CAP</h2>
+                <button id="btnBackFromExamenesCAP" class="text-primary font-bold flex items-center gap-2">← Menú</button>
+                <h2 class="text-lg font-bold">Exámenes CAP</h2>
                 <div class="w-16"></div>
             </div>
             <div class="flex-1 overflow-y-auto p-4">
@@ -443,6 +443,30 @@ const views = {
                             <div class="text-amber-300 text-xl mt-1">→</div>
                         </div>
                     </button>
+                </div>
+            </div>
+        </div>
+    `,
+
+    tacografo: `
+        <div class="flex flex-col h-full bg-black">
+            <div class="w-full bg-gray-900 p-4 flex items-center justify-between border-b border-gray-800 shrink-0">
+                <button id="btnBackFromTacografo" class="text-primary font-bold flex items-center gap-2">← Menú</button>
+                <h2 class="text-lg font-bold text-white">Tacógrafo</h2>
+                <div class="w-16"></div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 flex flex-col items-center">
+                <div class="w-full max-w-4xl">
+                    <div id="tacografoUploadSection" class="mb-6 bg-gray-800 p-6 rounded-xl border border-gray-700 text-center hidden">
+                        <h3 class="text-white font-bold mb-4">Añadir video al Tacógrafo</h3>
+                        <p class="text-gray-400 text-sm mb-4">Sube un video para que todos los usuarios puedan verlo.</p>
+                        <input type="file" id="tacografoVideoUpload" accept="video/*" class="block w-full max-w-sm mx-auto text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer transition-all" />
+                        <div id="tacografoUploadProgress" class="hidden text-sm text-purple-400 mt-4 animate-pulse">Subiendo video... Por favor espera.</div>
+                    </div>
+                    
+                    <div id="tacografoVideoContainer" class="grid grid-cols-1 gap-6">
+                        <!-- Videos will be injected here -->
+                    </div>
                 </div>
             </div>
         </div>
@@ -876,17 +900,19 @@ const attachEvents = (viewName: string) => {
 
         document.getElementById('btnGoCAP')?.addEventListener('click', async () => {
             await logActivity('cap', 'enter');
-            render('cap');
+            alert('Módulo de CAP en desarrollo.');
         });
 
         document.getElementById('btnGoExamenesCAP')?.addEventListener('click', async () => {
+            (state as any).activeCourse = 'cap';
             await logActivity('examenes-cap', 'enter');
-            alert('Módulo de Exámenes CAP en desarrollo.');
+            await loadProgress();
+            render('dashboard');
         });
 
         document.getElementById('btnGoTacografo')?.addEventListener('click', async () => {
             await logActivity('tacografo', 'enter');
-            alert('Módulo de Tacógrafo en desarrollo.');
+            render('tacografo');
         });
 
         document.getElementById('btnGoAdmin')?.addEventListener('click', async () => {
@@ -899,9 +925,9 @@ const attachEvents = (viewName: string) => {
         document.getElementById('btnBackFromExamenes')?.addEventListener('click', () => render('home'));
     }
 
-    // ── CAP ───────────────────────────────────────────────────────────────────
-    if (viewName === 'cap') {
-        document.getElementById('btnBackFromCAP')?.addEventListener('click', () => render('home'));
+    // ── EXÁMENES CAP ──────────────────────────────────────────────────────────
+    if (viewName === 'examenesCAP') {
+        document.getElementById('btnBackFromExamenesCAP')?.addEventListener('click', () => render('home'));
         document.getElementById('btnCapComun')?.addEventListener('click', async () => {
             (state as any).activeCourse = 'cap-comun';
             await loadProgress();
@@ -912,6 +938,127 @@ const attachEvents = (viewName: string) => {
             await loadProgress();
             render('dashboard');
         });
+    }
+
+    // ── TACÓGRAFO ─────────────────────────────────────────────────────────────
+    if (viewName === 'tacografo') {
+        document.getElementById('btnBackFromTacografo')?.addEventListener('click', () => render('home'));
+        
+        const inputUpload = document.getElementById('tacografoVideoUpload') as HTMLInputElement;
+        const uploadSection = document.getElementById('tacografoUploadSection');
+        const uploadProgress = document.getElementById('tacografoUploadProgress');
+        const container = document.getElementById('tacografoVideoContainer');
+        
+        const isAdmin = state.user?.email === 'ncarrillok@gmail.com';
+        
+        if (isAdmin && uploadSection) {
+            uploadSection.classList.remove('hidden');
+        }
+        
+        const loadVideos = async () => {
+            if (!container) return;
+            container.innerHTML = '<div class="text-gray-400 text-center py-8">Cargando videos...</div>';
+            try {
+                const res = await fetch('/api/tacografo/videos');
+                const data = await res.json();
+                if (data.success) {
+                    container.innerHTML = '';
+                    if (data.videos.length === 0) {
+                        container.innerHTML = '<div class="text-gray-400 text-center py-8">No hay videos subidos.</div>';
+                        return;
+                    }
+                    data.videos.forEach((vid: any) => {
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'bg-gray-900 p-4 rounded-xl border border-gray-700 shadow-xl relative';
+                        
+                        // Clean up the name for display: remove timestamp prefix and extension, and replace underscores with spaces (for old videos)
+                        let displayName = vid.name.replace(/^[0-9]+-/, '').replace(/\.[^/.]+$/, '').replace(/_/g, ' ');
+                        
+                        if (/conduccio/i.test(displayName) || /descanso/i.test(displayName)) {
+                            displayName = "Tiempos de Conducción y Descanso";
+                        }
+                        if (/tacografo/i.test(displayName) || /tacógrafo/i.test(displayName)) {
+                            displayName = "El Tacógrafo";
+                        }
+
+                        const title = document.createElement('h4');
+                        title.className = 'text-white font-bold mb-3 truncate text-center pr-8';
+                        title.textContent = displayName;
+                        
+                        const video = document.createElement('video');
+                        video.controls = true;
+                        video.className = 'w-full rounded-lg bg-black';
+                        video.src = vid.url;
+                        
+                        wrapper.appendChild(title);
+                        wrapper.appendChild(video);
+                        
+                        if (isAdmin) {
+                            const btnDelete = document.createElement('button');
+                            btnDelete.innerHTML = '🗑️';
+                            btnDelete.className = 'absolute top-3 right-3 text-red-500 hover:text-red-400 p-2 bg-gray-800 rounded-lg transition-colors';
+                            btnDelete.addEventListener('click', async () => {
+                                if (confirm('¿Eliminar este video?')) {
+                                    btnDelete.disabled = true;
+                                    btnDelete.style.opacity = '0.5';
+                                    await fetch('/api/tacografo/videos/' + encodeURIComponent(vid.key) + '?email=' + encodeURIComponent(state.user!.email!), {
+                                        method: 'DELETE'
+                                    });
+                                    loadVideos();
+                                }
+                            });
+                            wrapper.appendChild(btnDelete);
+                        }
+                        
+                        container.appendChild(wrapper);
+                    });
+                }
+            } catch(e) {
+                if (container) container.innerHTML = '<div class="text-red-400 text-center py-8">Error al cargar videos.</div>';
+            }
+        };
+        
+        inputUpload?.addEventListener('change', async (e: Event) => {
+            const files = (e.target as HTMLInputElement).files;
+            if (!files || files.length === 0 || !isAdmin) return;
+            
+            const file = files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('email', state.user!.email!);
+            
+            if (uploadProgress) {
+                uploadProgress.classList.remove('hidden');
+            }
+            if (inputUpload) {
+                inputUpload.disabled = true;
+            }
+            
+            try {
+                const res = await fetch('/api/tacografo/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    await loadVideos();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (e) {
+                alert('Error de conexión al subir');
+            } finally {
+                if (uploadProgress) {
+                    uploadProgress.classList.add('hidden');
+                }
+                if (inputUpload) {
+                    inputUpload.disabled = false;
+                    inputUpload.value = '';
+                }
+            }
+        });
+        
+        loadVideos();
     }
 
     // ── ADMIN ─────────────────────────────────────────────────────────────────
@@ -1379,7 +1526,7 @@ const attachEvents = (viewName: string) => {
 
             const course = (state as any).activeCourse;
             
-            if (course !== 'cap-comun' && course !== 'cap-especifica') {
+            if (course !== 'cap') {
                 const simulacroBtn = document.createElement('button');
                 simulacroBtn.dataset.folder = 'Simulacro de Examen';
                 simulacroBtn.className = 'relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-2 overflow-hidden bg-yellow-400 text-black animate-pulse hover:bg-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500';
@@ -1417,8 +1564,22 @@ const attachEvents = (viewName: string) => {
                 });
                 grid.appendChild(simGrid);
             }
-            const activeFolders = course === 'cap-comun' ? CAP_COMUN_FOLDERS : (course === 'cap-especifica' ? CAP_ESPECIFICA_FOLDERS : FOLDERS);
+            const activeFolders = course === 'cap' ? CAP_FOLDERS : FOLDERS;
             activeFolders.forEach(f => {
+                if (course === 'cap') {
+                    if (f === CAP_COMUN_FOLDERS[0]) {
+                        const title = document.createElement('div');
+                        title.className = 'text-xs font-bold text-gray-400 uppercase tracking-wider mt-4 mb-2 pl-1';
+                        title.textContent = 'Parte Común';
+                        grid.appendChild(title);
+                    }
+                    if (f === CAP_ESPECIFICA_FOLDERS[0]) {
+                        const title = document.createElement('div');
+                        title.className = 'text-xs font-bold text-gray-400 uppercase tracking-wider mt-4 mb-2 pl-1';
+                        title.textContent = 'Parte Específica';
+                        grid.appendChild(title);
+                    }
+                }
                 const count = counts[f] || 0;
                 const isEmpty = count === 0;
                 const btn = document.createElement('button');
@@ -1518,12 +1679,7 @@ const attachEvents = (viewName: string) => {
             render('login');
         });
         document.getElementById('btnBackToHome')?.addEventListener('click', () => {
-            const course = (state as any).activeCourse;
-            if (course === 'cap-comun' || course === 'cap-especifica') {
-                render('cap');
-            } else {
-                render('home');
-            }
+            render('home');
         });
         updateProgressBar();
     }
