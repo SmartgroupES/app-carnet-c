@@ -12,4 +12,17 @@
   .bottom-sheet {
     @apply fixed bottom-0 left-0 right-0 bg-gray-800 rounded-t-3xl shadow-lg transition-transform duration-300 ease-out z-50;
   }
+  details > summary {
+    list-style: none;
+  }
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.simulacros-dropdown[open] summary .dropdown-arrow {
+    transform: rotate(180deg);
+  }
+  .dropdown-arrow {
+    transition: transform 0.2s ease;
+    display: inline-block;
+  }
 }

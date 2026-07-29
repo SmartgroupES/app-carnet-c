@@ -34,7 +34,7 @@ var buildDesktopSidebar = () => {
                     <span style="font-size:28px;">\u{1F69B}</span>
                     <div>
                         <div style="font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px;">${course === "cap" ? "CAP" : "Carnet C"}</div>
-                        <div style="font-size:11px;color:rgba(148,163,184,0.8);">${course === "cap" ? "Certificado de Aptitud Profesional" : "Flashcards Pro"}</div>
+                        ${course === "cap" ? '<div style="font-size:11px;color:rgba(148,163,184,0.8);">Certificado de Aptitud Profesional</div>' : ""}
                     </div>
                 </div>
                 ${email ? `<div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><div style="width:7px;height:7px;background:#22c55e;border-radius:50%;flex-shrink:0;"></div><span style="font-size:11px;color:rgba(148,163,184,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${email}</span></div>` : ""}
@@ -44,56 +44,60 @@ var buildDesktopSidebar = () => {
             <div id="sidebarFolderList" style="flex:1;overflow-y:auto;padding:12px 10px;">
                 <div style="font-size:10px;color:rgba(148,163,184,0.5);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;padding:0 4px;">M\xF3dulos</div>
                 ${course !== "cap" ? `
-                <button
-                    data-sidebar-folder="Simulacro de Examen"
-                    class="animate-pulse"
-                    style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:#facc15;color:#000;font-size:12px;font-weight:800;">
-                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro de Examen</span>
-                </button>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:0 4px;">
-                    <button data-sidebar-folder="Simulacro 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
-                    <button data-sidebar-folder="Simulacro 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
-                    <button data-sidebar-folder="Simulacro 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
-                    <button data-sidebar-folder="Simulacro 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
-                </div>` : `
-                <div style="background-color: #3b82f6; color: white; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin:12px 0 6px; padding:4px 8px; border-radius: 4px;">Simulacros CAP</div>
+                <details class="simulacros-dropdown" style="margin-bottom:8px;">
+                    <summary class="animate-pulse" style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:#facc15;color:#000;font-size:12px;font-weight:800;">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro de Examen</span>
+                        <span class="dropdown-arrow" style="font-size:10px;">\u25BC</span>
+                    </summary>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px 4px 0 4px;">
+                        <button data-sidebar-folder="Simulacro de Examen" style="grid-column: span 2; padding:6px;border-radius:6px;border:1px solid rgba(250,204,21,0.5);background:rgba(250,204,21,0.2);color:#eab308;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.15s;text-align:center;">Todas las Preg.</button>
+                        <button data-sidebar-folder="Simulacro 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
+                        <button data-sidebar-folder="Simulacro 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
+                        <button data-sidebar-folder="Simulacro 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
+                        <button data-sidebar-folder="Simulacro 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
+                    </div>
+                </details>` : `
+                <details class="simulacros-dropdown" style="margin-bottom:8px;">
+                    <summary class="animate-pulse" style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:#facc15;color:#000;font-size:12px;font-weight:800;">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Global</span>
+                        <span class="dropdown-arrow" style="font-size:10px;">\u25BC</span>
+                    </summary>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px 4px 0 4px;">
+                        <button data-sidebar-folder="Simulacro CAP Global" style="grid-column: span 2; padding:6px;border-radius:6px;border:1px solid rgba(250,204,21,0.5);background:rgba(250,204,21,0.2);color:#eab308;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.15s;text-align:center;">Todas las Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Global 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Global 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Global 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Global 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
+                    </div>
+                </details>
                 
-                <button
-                    data-sidebar-folder="Simulacro CAP Global"
-                    class="animate-pulse"
-                    style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:#facc15;color:#000;font-size:12px;font-weight:800;">
-                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Global</span>
-                </button>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:0 4px;">
-                    <button data-sidebar-folder="Simulacro CAP Global 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Global 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Global 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Global 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
-                </div>
+                <details class="simulacros-dropdown" style="margin-bottom:8px;">
+                    <summary style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:rgba(34,197,94,0.2);color:#4ade80;font-size:12px;font-weight:800;">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Com\xFAn</span>
+                        <span class="dropdown-arrow" style="font-size:10px;">\u25BC</span>
+                    </summary>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px 4px 0 4px;">
+                        <button data-sidebar-folder="Simulacro CAP Com\xFAn" style="grid-column: span 2; padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.15s;text-align:center;">Todas las Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Com\xFAn 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Com\xFAn 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Com\xFAn 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Com\xFAn 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
+                    </div>
+                </details>
                 
-                <button
-                    data-sidebar-folder="Simulacro CAP Com\xFAn"
-                    style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:rgba(34,197,94,0.2);color:#4ade80;font-size:12px;font-weight:800;">
-                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Com\xFAn</span>
-                </button>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:0 4px;">
-                    <button data-sidebar-folder="Simulacro CAP Com\xFAn 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Com\xFAn 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Com\xFAn 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Com\xFAn 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
-                </div>
-                
-                <button
-                    data-sidebar-folder="Simulacro CAP Espec\xEDfica"
-                    style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:rgba(249,115,22,0.2);color:#fb923c;font-size:12px;font-weight:800;">
-                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Espec\xEDfica</span>
-                </button>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:0 4px;">
-                    <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 25" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 50" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 75" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
-                    <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 100" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
-                </div>
+                <details class="simulacros-dropdown" style="margin-bottom:8px;">
+                    <summary style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:rgba(249,115,22,0.2);color:#fb923c;font-size:12px;font-weight:800;">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Espec\xEDfica</span>
+                        <span class="dropdown-arrow" style="font-size:10px;">\u25BC</span>
+                    </summary>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px 4px 0 4px;">
+                        <button data-sidebar-folder="Simulacro CAP Espec\xEDfica" style="grid-column: span 2; padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.15s;text-align:center;">Todas las Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 25" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 50" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 75" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
+                        <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 100" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
+                    </div>
+                </details>
                 `}
                 ${folders.map((f) => `
                     ${course === "cap" && f === CAP_COMUN_FOLDERS[0] ? '<div style="background-color: #22c55e; color: white; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin:12px 0 6px; padding:4px 8px; border-radius: 4px;">Parte Com\xFAn</div>' : ""}
@@ -107,13 +111,8 @@ var buildDesktopSidebar = () => {
                 `).join("")}
             </div>
 
-            <!-- Preguntas Totales -->
+            <!-- Men\xFA Inferior -->
             <div style="padding:16px 20px;border-top:1px solid rgba(255,255,255,0.06);">
-                ${course !== "cap" ? `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                    <span style="font-size:11px;color:rgba(148,163,184,0.7);font-weight:600;">Preguntas Totales</span>
-                    <span id="sidebarProgressText" style="font-size:11px;color:#fff;font-weight:700;">0</span>
-                </div>` : ""}
                 <button id="sidebarBtnHome" style="margin-top:14px;width:100%;padding:9px;border-radius:8px;border:1px solid rgba(59,130,246,0.3);background:rgba(59,130,246,0.1);color:rgba(147,197,253,0.9);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;">\u2190 Men\xFA principal</button>
                 <button id="sidebarBtnLogout" style="margin-top:6px;width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:rgba(148,163,184,0.5);font-size:11px;cursor:pointer;transition:all 0.2s;">Cerrar sesi\xF3n</button>
                 <div style="text-align:center;font-size:10px;color:rgba(148,163,184,0.4);margin-top:12px;">v1.2.0</div>
@@ -613,10 +612,6 @@ var views = {
                     <input type="file" id="photoUpload" accept="image/*" multiple class="hidden">
                 </div>
                 <div class="w-full bg-gray-900 border-t border-gray-800 p-4">
-                    <div id="mobilePreguntasTotales" class="flex justify-between text-sm mb-2">
-                        <span class="text-gray-400">Preguntas Totales</span>
-                        <span id="progressText" class="font-bold text-white">0</span>
-                    </div>
                     <div class="text-center text-xs text-gray-600 mt-2">v1.2.0</div>
                 </div>
             </div>
@@ -1536,14 +1531,25 @@ Esta acci\xF3n NO se puede deshacer.`))
           blockHeader.className = `text-[10px] font-bold tracking-wider uppercase mb-2 mt-4 px-1 text-${colorClass}-400`;
           blockHeader.textContent = title;
           grid.appendChild(blockHeader);
-          const simBtn = document.createElement("button");
-          simBtn.dataset.folder = `Simulacro CAP ${prefix}`;
-          simBtn.className = `relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-2 overflow-hidden bg-${colorClass}-500/20 text-${colorClass}-400 border border-${colorClass}-500/40`;
+          const detailsWrapper = document.createElement("details");
+          detailsWrapper.className = "simulacros-dropdown w-full mb-2";
+          const simBtn = document.createElement("summary");
+          simBtn.className = `relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] cursor-pointer bg-${colorClass}-500/20 text-${colorClass}-400 border border-${colorClass}-500/40 list-none`;
           if (prefix === "Global") {
-            simBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-2 overflow-hidden bg-yellow-400 text-black animate-pulse hover:bg-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500";
+            simBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] cursor-pointer bg-yellow-400 text-black animate-pulse shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500 list-none";
           }
-          simBtn.innerHTML = `<span class="text-sm font-extrabold leading-tight truncate flex-1 pr-1">\u{1F393} Simulacro ${prefix}</span>`;
-          simBtn.addEventListener("click", () => {
+          simBtn.innerHTML = `<span class="text-sm font-extrabold leading-tight truncate flex-1 pr-1">\u{1F393} Simulacro ${prefix}</span><span class="dropdown-arrow text-[10px]">\u25BC</span>`;
+          detailsWrapper.appendChild(simBtn);
+          const simGrid = document.createElement("div");
+          simGrid.className = "grid grid-cols-2 gap-2 mt-2";
+          const allBtn = document.createElement("button");
+          allBtn.dataset.folder = `Simulacro CAP ${prefix}`;
+          allBtn.className = `col-span-2 relative flex items-center justify-center rounded-lg px-2 py-2 text-center transition-all w-full bg-${colorClass}-500/20 border border-${colorClass}-500/50 text-${colorClass}-400 hover:bg-${colorClass}-500/30 text-xs font-bold`;
+          if (prefix === "Global") {
+            allBtn.className = `col-span-2 relative flex items-center justify-center rounded-lg px-2 py-2 text-center transition-all w-full bg-yellow-500/20 border border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/30 text-xs font-bold`;
+          }
+          allBtn.innerHTML = `Todas las Preg.`;
+          allBtn.addEventListener("click", () => {
             state.currentFolder = `Simulacro CAP ${prefix}`;
             const modal = document.getElementById("folderModal");
             const modalTitle = document.getElementById("modalFolderName");
@@ -1553,9 +1559,7 @@ Esta acci\xF3n NO se puede deshacer.`))
               modal.classList.add("flex");
             }
           });
-          grid.appendChild(simBtn);
-          const simGrid = document.createElement("div");
-          simGrid.className = "grid grid-cols-2 gap-2 mb-4";
+          simGrid.appendChild(allBtn);
           [25, 50, 75, 100].forEach((num) => {
             const btn = document.createElement("button");
             btn.dataset.folder = `Simulacro CAP ${prefix} ${num}`;
@@ -1573,17 +1577,26 @@ Esta acci\xF3n NO se puede deshacer.`))
             });
             simGrid.appendChild(btn);
           });
-          grid.appendChild(simGrid);
+          detailsWrapper.appendChild(simGrid);
+          grid.appendChild(detailsWrapper);
         };
-        addCapBlock("Simulacros Globales", "yellow", "Global");
-        addCapBlock("Simulacros Comunes", "green", "Com\xFAn");
-        addCapBlock("Simulacros Espec\xEDficos", "orange", "Espec\xEDfica");
+        addCapBlock("Globales", "yellow", "Global");
+        addCapBlock("Comunes", "green", "Com\xFAn");
+        addCapBlock("Espec\xEDficos", "orange", "Espec\xEDfica");
       } else {
-        const simulacroBtn = document.createElement("button");
-        simulacroBtn.dataset.folder = "Simulacro de Examen";
-        simulacroBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-2 overflow-hidden bg-yellow-400 text-black animate-pulse hover:bg-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500";
-        simulacroBtn.innerHTML = '<span class="text-sm font-extrabold leading-tight truncate flex-1 pr-1">\u{1F393} Simulacro de Examen (Aleatorio)</span>';
-        simulacroBtn.addEventListener("click", () => {
+        const detailsWrapper = document.createElement("details");
+        detailsWrapper.className = "simulacros-dropdown w-full mb-4 mt-4";
+        const simulacroBtn = document.createElement("summary");
+        simulacroBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] cursor-pointer bg-yellow-400 text-black animate-pulse shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500 list-none";
+        simulacroBtn.innerHTML = '<span class="text-sm font-extrabold leading-tight truncate flex-1 pr-1">\u{1F393} Simulacro de Examen</span><span class="dropdown-arrow text-[10px]">\u25BC</span>';
+        detailsWrapper.appendChild(simulacroBtn);
+        const simGrid = document.createElement("div");
+        simGrid.className = "grid grid-cols-2 gap-2 mt-2";
+        const allBtn = document.createElement("button");
+        allBtn.dataset.folder = "Simulacro de Examen";
+        allBtn.className = "col-span-2 relative flex items-center justify-center rounded-lg px-2 py-2 text-center transition-all w-full bg-yellow-500/20 border border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/30 text-xs font-bold";
+        allBtn.innerHTML = "Todas las Preg.";
+        allBtn.addEventListener("click", () => {
           state.currentFolder = "Simulacro de Examen";
           const modal = document.getElementById("folderModal");
           const modalTitle = document.getElementById("modalFolderName");
@@ -1593,9 +1606,7 @@ Esta acci\xF3n NO se puede deshacer.`))
             modal.classList.add("flex");
           }
         });
-        grid.appendChild(simulacroBtn);
-        const simGrid = document.createElement("div");
-        simGrid.className = "grid grid-cols-2 gap-2 mb-4";
+        simGrid.appendChild(allBtn);
         [25, 50, 75, 100].forEach((num) => {
           const btn = document.createElement("button");
           btn.dataset.folder = `Simulacro ${num}`;
@@ -1613,7 +1624,8 @@ Esta acci\xF3n NO se puede deshacer.`))
           });
           simGrid.appendChild(btn);
         });
-        grid.appendChild(simGrid);
+        detailsWrapper.appendChild(simGrid);
+        grid.appendChild(detailsWrapper);
       }
       const activeFolders = course2 === "cap" ? CAP_FOLDERS : FOLDERS;
       activeFolders.forEach((f) => {
