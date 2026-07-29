@@ -5,6 +5,10 @@ compatibility_date = "2024-03-20"
 # Habilitar Node.js compat si es necesario para dependencias (ej: jwt, etc)
 compatibility_flags = [ "nodejs_compat" ]
 
+routes = [
+  { pattern = "c-cap.kosak.es", custom_domain = true }
+]
+
 # Bindings
 [[d1_databases]]
 binding = "DB"

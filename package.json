@@ -7,7 +7,7 @@
     "dev": "wrangler dev",
     "deploy": "npm run build:frontend && wrangler deploy",
     "build:worker": "esbuild src/index.ts --bundle --outdir=dist --platform=neutral",
-    "build:frontend": "mkdir -p public/js public/icons && cp frontend/index.html public/ && cp frontend/manifest.json public/ && cp frontend/sw.js public/ && tailwindcss -i ./frontend/tailwind.css -o ./public/styles.css && esbuild frontend/app.ts --bundle --outdir=public/js --format=esm",
+    "build:frontend": "mkdir -p public/js public/icons && cp frontend/index.html public/ && cp frontend/manifest.json public/ && cp frontend/sw.js public/ && cp -r frontend/icons/* public/icons/ && tailwindcss -i ./frontend/tailwind.css -o ./public/styles.css && esbuild frontend/app.ts --bundle --outdir=public/js --format=esm",
     "build": "npm run build:worker && npm run build:frontend"
   },
   "dependencies": {},

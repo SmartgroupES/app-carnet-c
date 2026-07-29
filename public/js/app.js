@@ -55,10 +55,49 @@ var buildDesktopSidebar = () => {
                     <button data-sidebar-folder="Simulacro 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
                     <button data-sidebar-folder="Simulacro 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
                     <button data-sidebar-folder="Simulacro 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
-                </div>` : ""}
+                </div>` : `
+                <div style="background-color: #3b82f6; color: white; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin:12px 0 6px; padding:4px 8px; border-radius: 4px;">Simulacros CAP</div>
+                
+                <button
+                    data-sidebar-folder="Simulacro CAP Global"
+                    class="animate-pulse"
+                    style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:#facc15;color:#000;font-size:12px;font-weight:800;">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Global</span>
+                </button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:0 4px;">
+                    <button data-sidebar-folder="Simulacro CAP Global 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Global 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Global 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Global 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
+                </div>
+                
+                <button
+                    data-sidebar-folder="Simulacro CAP Com\xFAn"
+                    style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:rgba(34,197,94,0.2);color:#4ade80;font-size:12px;font-weight:800;">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Com\xFAn</span>
+                </button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:0 4px;">
+                    <button data-sidebar-folder="Simulacro CAP Com\xFAn 25" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Com\xFAn 50" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Com\xFAn 75" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Com\xFAn 100" style="padding:6px;border-radius:6px;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.1);color:#4ade80;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
+                </div>
+                
+                <button
+                    data-sidebar-folder="Simulacro CAP Espec\xEDfica"
+                    style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:rgba(249,115,22,0.2);color:#fb923c;font-size:12px;font-weight:800;">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:6px;">\u{1F393} Simulacro Espec\xEDfica</span>
+                </button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:0 4px;">
+                    <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 25" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">25 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 50" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">50 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 75" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">75 Preg.</button>
+                    <button data-sidebar-folder="Simulacro CAP Espec\xEDfica 100" style="padding:6px;border-radius:6px;border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.1);color:#fb923c;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">100 Preg.</button>
+                </div>
+                `}
                 ${folders.map((f) => `
-                    ${course === "cap" && f === CAP_COMUN_FOLDERS[0] ? '<div style="font-size:10px;color:rgba(148,163,184,0.8);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:12px 0 6px;padding:0 4px;">Parte Com\xFAn</div>' : ""}
-                    ${course === "cap" && f === CAP_ESPECIFICA_FOLDERS[0] ? '<div style="font-size:10px;color:rgba(148,163,184,0.8);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:12px 0 6px;padding:0 4px;">Parte Espec\xEDfica</div>' : ""}
+                    ${course === "cap" && f === CAP_COMUN_FOLDERS[0] ? '<div style="background-color: #22c55e; color: white; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin:12px 0 6px; padding:4px 8px; border-radius: 4px;">Parte Com\xFAn</div>' : ""}
+                    ${course === "cap" && f === CAP_ESPECIFICA_FOLDERS[0] ? '<div style="background-color: #f97316; color: white; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin:12px 0 6px; padding:4px 8px; border-radius: 4px;">Parte Espec\xEDfica</div>' : ""}
                     <button
                         data-sidebar-folder="${f}"
                         style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:7px 10px;margin-bottom:2px;border-radius:8px;border:none;cursor:pointer;transition:all 0.15s;background:transparent;color:rgba(203,213,225,0.8);font-size:12px;font-weight:500;">
@@ -94,9 +133,11 @@ var buildDesktopSidebar = () => {
   sidebar.querySelectorAll("[data-sidebar-folder]").forEach((btn) => {
     const folderBtn = btn;
     folderBtn.addEventListener("mouseenter", () => {
-      if (folderBtn.dataset.sidebarFolder === "Simulacro de Examen") {
+      if (folderBtn.dataset.sidebarFolder === "Simulacro de Examen" || folderBtn.dataset.sidebarFolder === "Simulacro CAP Global") {
         folderBtn.style.background = "#fef08a";
         folderBtn.style.color = "#000";
+      } else if (folderBtn.dataset.sidebarFolder?.startsWith("Simulacro CAP Espec\xEDfica") || folderBtn.dataset.sidebarFolder === "Simulacro CAP Espec\xEDfica") {
+        folderBtn.style.background = "rgba(249,115,22,0.2)";
       } else if (folderBtn.dataset.sidebarFolder?.startsWith("Simulacro ")) {
         folderBtn.style.background = "rgba(34,197,94,0.2)";
       } else {
@@ -106,9 +147,12 @@ var buildDesktopSidebar = () => {
     });
     folderBtn.addEventListener("mouseleave", () => {
       const isActive = folderBtn.dataset.sidebarFolder === state.currentFolder;
-      if (folderBtn.dataset.sidebarFolder === "Simulacro de Examen") {
+      if (folderBtn.dataset.sidebarFolder === "Simulacro de Examen" || folderBtn.dataset.sidebarFolder === "Simulacro CAP Global") {
         folderBtn.style.background = isActive ? "#eab308" : "#facc15";
         folderBtn.style.color = "#000";
+      } else if (folderBtn.dataset.sidebarFolder?.startsWith("Simulacro CAP Espec\xEDfica") || folderBtn.dataset.sidebarFolder === "Simulacro CAP Espec\xEDfica") {
+        folderBtn.style.background = isActive ? "#f97316" : "rgba(249,115,22,0.1)";
+        folderBtn.style.color = isActive ? "#000" : "#fb923c";
       } else if (folderBtn.dataset.sidebarFolder?.startsWith("Simulacro ")) {
         folderBtn.style.background = isActive ? "#22c55e" : "rgba(34,197,94,0.1)";
         folderBtn.style.color = isActive ? "#000" : "#4ade80";
@@ -139,14 +183,22 @@ var highlightSidebarFolder = (folder) => {
   document.querySelectorAll("[data-sidebar-folder]").forEach((btn) => {
     const el = btn;
     const isActive = el.dataset.sidebarFolder === folder;
-    if (el.dataset.sidebarFolder === "Simulacro de Examen") {
+    if (el.dataset.sidebarFolder === "Simulacro de Examen" || el.dataset.sidebarFolder === "Simulacro CAP Global") {
       el.style.background = isActive ? "#eab308" : "#facc15";
       el.style.color = "#000";
       el.style.fontWeight = "800";
+    } else if (el.dataset.sidebarFolder?.startsWith("Simulacro CAP Espec\xEDfica") || el.dataset.sidebarFolder === "Simulacro CAP Espec\xEDfica") {
+      el.style.background = isActive ? "#f97316" : "rgba(249,115,22,0.1)";
+      el.style.color = isActive ? "#000" : "#fb923c";
+      if (el.dataset.sidebarFolder !== "Simulacro CAP Espec\xEDfica") {
+        el.style.borderColor = isActive ? "#f97316" : "rgba(249,115,22,0.3)";
+      }
     } else if (el.dataset.sidebarFolder?.startsWith("Simulacro ")) {
       el.style.background = isActive ? "#22c55e" : "rgba(34,197,94,0.1)";
       el.style.color = isActive ? "#000" : "#4ade80";
-      el.style.borderColor = isActive ? "#22c55e" : "rgba(34,197,94,0.3)";
+      if (el.dataset.sidebarFolder !== "Simulacro CAP Com\xFAn" && el.dataset.sidebarFolder !== "Simulacro CAP Global") {
+        el.style.borderColor = isActive ? "#22c55e" : "rgba(34,197,94,0.3)";
+      }
     } else {
       el.style.background = isActive ? "rgba(59,130,246,0.18)" : "transparent";
       el.style.color = isActive ? "#fff" : "rgba(203,213,225,0.8)";
@@ -324,47 +376,33 @@ var views = {
                 <p class="text-gray-400 text-sm mb-6 text-center">Selecciona un m\xF3dulo de formaci\xF3n</p>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
 
+                    <button id="btnGoExamenesCAP" class="group w-full text-left bg-gradient-to-br from-teal-700 to-emerald-900 border border-teal-600 hover:from-teal-600 hover:to-emerald-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                        <div class="flex items-start gap-4">
+                            <div class="text-4xl">\u{1F4DD}</div>
+                            <div class="flex-1">
+                                <h2 class="text-xl font-extrabold text-white">CAP - Te\xF3rico</h2>
+                            </div>
+                            <div class="text-teal-300 text-xl mt-1">\u2192</div>
+                        </div>
+                    </button>
+
                     <button id="btnGoCarnetC" class="group w-full text-left bg-gradient-to-br from-blue-700 to-blue-900 border border-blue-600 hover:from-blue-600 hover:to-blue-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
                         <div class="flex items-start gap-4">
                             <div class="text-4xl">\u{1F69B}</div>
                             <div class="flex-1">
-                                <h2 class="text-xl font-extrabold text-white mb-1">Carnet C</h2>
-                                <p class="text-blue-200 text-sm">Preparaci\xF3n para el examen del carnet de cami\xF3n. Tests, galer\xEDa de preguntas y seguimiento diario.</p>
+                                <h2 class="text-xl font-extrabold text-white">CARNET C - Te\xF3rico</h2>
                             </div>
                             <div class="text-blue-300 text-xl mt-1">\u2192</div>
                         </div>
                     </button>
 
-                    <button id="btnGoExamenesC" class="group w-full text-left bg-gradient-to-br from-indigo-700 to-indigo-900 border border-indigo-600 hover:from-indigo-600 hover:to-indigo-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
+                    <button id="btnGoExamenesC" class="group w-full text-left bg-gradient-to-br from-orange-700 to-orange-900 border border-orange-600 hover:from-orange-600 hover:to-orange-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
                         <div class="flex items-start gap-4">
                             <div class="text-4xl">\u{1F3A5}</div>
                             <div class="flex-1">
-                                <h2 class="text-xl font-extrabold text-white mb-1">Ex\xE1menes Carnet C</h2>
-                                <p class="text-indigo-200 text-sm">Gala de maniobras del Carnet C y videos pr\xE1cticos.</p>
+                                <h2 class="text-xl font-extrabold text-white">CAP Y CARNET C - Pr\xE1cticos</h2>
                             </div>
-                            <div class="text-indigo-300 text-xl mt-1">\u2192</div>
-                        </div>
-                    </button>
-
-                    <button id="btnGoCAP" class="group w-full text-left bg-gradient-to-br from-emerald-800 to-teal-900 border border-emerald-700 hover:from-emerald-700 hover:to-teal-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
-                        <div class="flex items-start gap-4">
-                            <div class="text-4xl">\u{1F4CB}</div>
-                            <div class="flex-1">
-                                <h2 class="text-xl font-extrabold text-white mb-1">CAP</h2>
-                                <p class="text-emerald-200 text-sm">Certificado de Aptitud Profesional. M\xF3dulo en desarrollo.</p>
-                            </div>
-                            <div class="text-emerald-300 text-xl mt-1">\u2192</div>
-                        </div>
-                    </button>
-
-                    <button id="btnGoExamenesCAP" class="group w-full text-left bg-gradient-to-br from-teal-700 to-emerald-900 border border-teal-600 hover:from-teal-600 hover:to-emerald-800 rounded-2xl p-6 shadow-xl transition-all duration-200 active:scale-95">
-                        <div class="flex items-start gap-4">
-                            <div class="text-4xl">\u{1F4DD}</div>
-                            <div class="flex-1">
-                                <h2 class="text-xl font-extrabold text-white mb-1">Ex\xE1menes CAP</h2>
-                                <p class="text-teal-200 text-sm">Pruebas y simulacros espec\xEDficos del CAP.</p>
-                            </div>
-                            <div class="text-teal-300 text-xl mt-1">\u2192</div>
+                            <div class="text-orange-300 text-xl mt-1">\u2192</div>
                         </div>
                     </button>
 
@@ -372,8 +410,7 @@ var views = {
                         <div class="flex items-start gap-4">
                             <div class="text-4xl">\u23F1\uFE0F</div>
                             <div class="flex-1">
-                                <h2 class="text-xl font-extrabold text-white mb-1">Tac\xF3grafo</h2>
-                                <p class="text-purple-200 text-sm">Uso y normativa del tac\xF3grafo. M\xF3dulo en desarrollo.</p>
+                                <h2 class="text-xl font-extrabold text-white">TAC\xD3GRAFO</h2>
                             </div>
                             <div class="text-purple-300 text-xl mt-1">\u2192</div>
                         </div>
@@ -383,8 +420,7 @@ var views = {
                         <div class="flex items-start gap-4">
                             <div class="text-4xl">\u{1F512}</div>
                             <div class="flex-1">
-                                <h2 class="text-xl font-extrabold text-white mb-1">Administraci\xF3n</h2>
-                                <p class="text-slate-300 text-sm">Panel privado. Usuarios, logs de acceso y actividad.</p>
+                                <h2 class="text-xl font-extrabold text-white">ADMINISTRACI\xD3N</h2>
                             </div>
                             <div class="text-slate-300 text-xl mt-1">\u2192</div>
                         </div>
@@ -1494,7 +1530,55 @@ Esta acci\xF3n NO se puede deshacer.`))
         return;
       grid.innerHTML = "";
       const course2 = state.activeCourse;
-      if (course2 !== "cap") {
+      if (course2 === "cap") {
+        const addCapBlock = (title, colorClass, prefix) => {
+          const blockHeader = document.createElement("div");
+          blockHeader.className = `text-[10px] font-bold tracking-wider uppercase mb-2 mt-4 px-1 text-${colorClass}-400`;
+          blockHeader.textContent = title;
+          grid.appendChild(blockHeader);
+          const simBtn = document.createElement("button");
+          simBtn.dataset.folder = `Simulacro CAP ${prefix}`;
+          simBtn.className = `relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-2 overflow-hidden bg-${colorClass}-500/20 text-${colorClass}-400 border border-${colorClass}-500/40`;
+          if (prefix === "Global") {
+            simBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-2 overflow-hidden bg-yellow-400 text-black animate-pulse hover:bg-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500";
+          }
+          simBtn.innerHTML = `<span class="text-sm font-extrabold leading-tight truncate flex-1 pr-1">\u{1F393} Simulacro ${prefix}</span>`;
+          simBtn.addEventListener("click", () => {
+            state.currentFolder = `Simulacro CAP ${prefix}`;
+            const modal = document.getElementById("folderModal");
+            const modalTitle = document.getElementById("modalFolderName");
+            if (modal && modalTitle) {
+              modalTitle.textContent = `Simulacro ${prefix}`;
+              modal.classList.remove("hidden");
+              modal.classList.add("flex");
+            }
+          });
+          grid.appendChild(simBtn);
+          const simGrid = document.createElement("div");
+          simGrid.className = "grid grid-cols-2 gap-2 mb-4";
+          [25, 50, 75, 100].forEach((num) => {
+            const btn = document.createElement("button");
+            btn.dataset.folder = `Simulacro CAP ${prefix} ${num}`;
+            btn.className = `relative flex items-center justify-center rounded-lg px-2 py-2 text-center transition-all w-full bg-${colorClass}-500/10 border border-${colorClass}-500/30 text-${colorClass}-400 hover:bg-${colorClass}-500/20 text-xs font-semibold`;
+            btn.innerHTML = `${num} Preg.`;
+            btn.addEventListener("click", () => {
+              state.currentFolder = `Simulacro CAP ${prefix} ${num}`;
+              const modal = document.getElementById("folderModal");
+              const modalTitle = document.getElementById("modalFolderName");
+              if (modal && modalTitle) {
+                modalTitle.textContent = `${num} Preguntas`;
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+              }
+            });
+            simGrid.appendChild(btn);
+          });
+          grid.appendChild(simGrid);
+        };
+        addCapBlock("Simulacros Globales", "yellow", "Global");
+        addCapBlock("Simulacros Comunes", "green", "Com\xFAn");
+        addCapBlock("Simulacros Espec\xEDficos", "orange", "Espec\xEDfica");
+      } else {
         const simulacroBtn = document.createElement("button");
         simulacroBtn.dataset.folder = "Simulacro de Examen";
         simulacroBtn.className = "relative flex items-center justify-between rounded-lg px-3 py-2 text-left transition-all w-full min-h-[40px] mb-2 overflow-hidden bg-yellow-400 text-black animate-pulse hover:bg-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)] border border-yellow-500";
@@ -1886,11 +1970,22 @@ Esta acci\xF3n NO se puede deshacer.`))
             updateTotalQuestionsUI(data.questions.length);
           }
           if (data.questions.length > 0) {
-            if (state.currentFolder === "Simulacro de Examen") {
-              allQuestions = [...data.questions].sort(() => Math.random() - 0.5);
-            } else if (state.currentFolder?.startsWith("Simulacro ")) {
-              const count = parseInt(state.currentFolder.split(" ")[1]);
-              allQuestions = [...data.questions].sort(() => Math.random() - 0.5).slice(0, count);
+            if (state.currentFolder?.startsWith("Simulacro")) {
+              let sourceQuestions = data.questions;
+              if (state.currentFolder.includes("CAP Com\xFAn")) {
+                sourceQuestions = sourceQuestions.filter((q) => CAP_COMUN_FOLDERS.includes(q.folder));
+              } else if (state.currentFolder.includes("CAP Espec\xEDfica")) {
+                sourceQuestions = sourceQuestions.filter((q) => CAP_ESPECIFICA_FOLDERS.includes(q.folder));
+              } else if (state.currentFolder.includes("CAP Global")) {
+                sourceQuestions = sourceQuestions.filter((q) => CAP_FOLDERS.includes(q.folder));
+              }
+              if (state.currentFolder === "Simulacro de Examen" || state.currentFolder.endsWith("Global") || state.currentFolder.endsWith("Com\xFAn") || state.currentFolder.endsWith("Espec\xEDfica")) {
+                allQuestions = [...sourceQuestions].sort(() => Math.random() - 0.5);
+              } else {
+                const parts = state.currentFolder.split(" ");
+                const count = parseInt(parts[parts.length - 1]);
+                allQuestions = [...sourceQuestions].sort(() => Math.random() - 0.5).slice(0, count);
+              }
             } else {
               allQuestions = data.questions.filter((q) => q.folder === state.currentFolder);
             }
